@@ -26,6 +26,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+<link rel="preconnect" href="https://elevation.nationalmap.gov" crossorigin>
+<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+<link rel="preconnect" href="https://overpass-api.de" crossorigin>
+<link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 /* MAST — monochrome field instrument after a fogged summit at last light: charcoal, valley fog, one ember.
@@ -45,6 +50,7 @@ button,input,select{font:inherit;color:inherit}
 .leaflet-control-attribution a{color:#bbb!important}
 .leaflet-control-zoom{display:none}
 .vig{position:fixed;inset:0;z-index:400;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+.ret-el{position:fixed;left:50%;top:50%;transform:translate(-50%,16px);z-index:401;pointer-events:none;font-size:11.5px;color:#fff;text-shadow:0 1px 2px #000,0 0 6px #000;white-space:nowrap}
 .reticle{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;z-index:401;pointer-events:none;opacity:.55}
 .reticle::before,.reticle::after{content:"";position:absolute;background:#fff}
 .reticle::before{left:10px;top:0;width:1px;height:22px}.reticle::after{top:10px;left:0;height:1px;width:22px}
@@ -204,7 +210,7 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
 .pov-top{position:absolute;top:calc(10px + var(--sat));left:10px;right:10px;display:flex;gap:6px;align-items:stretch;z-index:2}
 .pov-t{padding:7px 14px;flex:1}
 .pov-t b{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pov-t small{color:var(--mute);font:500 11.5px "JetBrains Mono",monospace}
+.pov-t small{display:block;color:var(--mute);font:500 11.5px "JetBrains Mono",monospace}
 .pov-hdg{position:absolute;left:0;top:calc(76px + var(--sat));height:44px;width:100%;z-index:2;pointer-events:none}
 .pov-cross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:2;
  background:linear-gradient(#fff,#fff) 0 0/8px 1px no-repeat,linear-gradient(#fff,#fff) 0 0/1px 8px no-repeat,linear-gradient(#fff,#fff) 100% 0/8px 1px no-repeat,linear-gradient(#fff,#fff) 100% 0/1px 8px no-repeat,linear-gradient(#fff,#fff) 0 100%/8px 1px no-repeat,linear-gradient(#fff,#fff) 0 100%/1px 8px no-repeat,linear-gradient(#fff,#fff) 100% 100%/8px 1px no-repeat,linear-gradient(#fff,#fff) 100% 100%/1px 8px no-repeat}
@@ -215,6 +221,10 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
 .chip{flex:none;display:flex;align-items:center;gap:8px;padding:7px 12px;min-height:44px;border-radius:2px;cursor:pointer;border:1px solid var(--line2);background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:left}
 .chip b{font-family:"Barlow Condensed",sans-serif;letter-spacing:.08em}
 .chip small{color:var(--mute);font:500 11.5px "JetBrains Mono",monospace}
+.pov-lm{font-size:11.5px;color:#ddd;text-shadow:0 1px 2px #000,0 0 6px #000}
+.pov-lm:empty{display:none}
+.pov.nv #povGL{filter:grayscale(1) brightness(1.15) contrast(1.3) sepia(1) hue-rotate(58deg) saturate(3)}
+.pov.nv::after{background:radial-gradient(circle at center,transparent 52%,rgba(0,0,0,.92) 72%),repeating-linear-gradient(0deg,rgba(80,255,120,.06) 0 1px,transparent 1px 3px)}
 .pov-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pov-ctl .btn.sm{padding:6px 8px;letter-spacing:.08em}
 .pov-ctl .btn{background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -234,7 +244,7 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
 <body>
 <div class="splash" id="splash" role="button" aria-label="Enter MAST"><div class="tg"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 9v15M9 24h8M13 9l-4 15M13 9l4 15"/><circle cx="13" cy="7" r="1.6" fill="#f0612a" stroke="none"/><path d="M8.5 3.5a6.5 6.5 0 0 0 0 7M17.5 3.5a6.5 6.5 0 0 1 0 7M5.5 1a10.5 10.5 0 0 0 0 12M20.5 1a10.5 10.5 0 0 1 0 12"/></svg><b>MAST</b><span class="s1">Mesh Antenna Siting Tool</span><i></i></div><div class="bt"><span class="s2">LIDAR · LINE OF SIGHT · COVERAGE · POV</span><span class="s3">TAP TO BEGIN</span></div></div>
 <div id="map" aria-label="Map"></div>
-<div class="vig"></div><div class="reticle"></div>
+<div class="vig"></div><div class="reticle"></div><div class="ret-el mono" id="retEl"></div>
 
 <header class="top">
  <div class="brand glass bk"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 9v15M9 24h8M13 9l-4 15M13 9l4 15"/><circle cx="13" cy="7" r="1.8" fill="#f0612a" stroke="none"/><path d="M8.5 3.5a6.5 6.5 0 0 0 0 7M17.5 3.5a6.5 6.5 0 0 1 0 7M5.5 1a10.5 10.5 0 0 0 0 12M20.5 1a10.5 10.5 0 0 1 0 12"/></svg><span class="nm"><b class="h">MAST</b><span class="sub">Mesh Antenna Siting Tool</span></span><span class="pos"><b id="posLL"></b><span class="mono" id="posZ"></span></span></div>
@@ -260,7 +270,7 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
  <div class="mh"><span class="h">Layers</span><button class="btn sm" data-close>Done</button></div>
  <span class="lbl">Basemap</span>
  <div class="row seg" id="baseSeg">
-  <button class="btn sm" data-b="sat">Satellite</button><button class="btn sm" data-b="topo">Topo</button><button class="btn sm" data-b="dark">Dark</button>
+  <button class="btn sm" data-b="sat">Satellite</button><button class="btn sm" data-b="topo">Topo</button>
  </div>
  <label class="chk"><input type="checkbox" id="cShade" checked> LiDAR hillshade (USGS 3DEP)</label>
  <span class="lbl">Hillshade strength <span class="rv" id="vShade"></span></span>
@@ -272,24 +282,16 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
 <div class="modal" id="mSet"><div class="glass bk">
  <div class="mh"><span class="h">Radio &amp; terrain</span><button class="btn sm" data-close>Done</button></div>
  <div class="g2">
-  <div><span class="lbl">Region</span><select class="in" id="sReg"><option value="906.875">US 915 (906.875)</option><option value="869.525">EU 868 (869.525)</option><option value="923.875">ANZ 915 (923.875)</option><option value="custom">Custom…</option></select></div>
-  <div><span class="lbl">Frequency (MHz)</span><input class="in" id="sFreq" type="number" step="0.001" inputmode="decimal"></div>
+  <div><span class="lbl">Region</span><select class="in" id="sReg"><option value="906.875">US 915 (906.875)</option><option value="869.525">EU 868 (869.525)</option><option value="923.875">ANZ 915 (923.875)</option></select></div>
+  <div><span class="lbl">Modem preset</span><select class="in" id="sPre"></select></div>
  </div>
- <span class="lbl">Modem preset</span>
- <select class="in" id="sPre"></select>
  <div class="g2">
   <div><span class="lbl">Units</span><select class="in" id="sUnit"><option value="imp">Feet / miles</option><option value="met">Meters / km</option></select></div>
-  <div><span class="lbl">k-factor (refraction)</span><input class="in" id="sK" type="number" step="0.01" inputmode="decimal"></div>
- </div>
- <div class="g2">
   <div><span class="lbl">Handheld height (<span class="uH"></span>)</span><input class="in" id="sRx" type="number" step="0.5" inputmode="decimal"></div>
-  <div><span class="lbl">Handheld antenna (dBi)</span><input class="in" id="sRxG" type="number" step="0.5" inputmode="decimal"></div>
  </div>
  <span class="lbl">Tree canopy / clutter <span class="rv" id="vCan"></span></span>
  <input type="range" id="sCan" min="0" max="30" step="1">
  <p class="note">LiDAR elevation here is bare earth, so trees and buildings aren't in it. Canopy adds that height over the whole path, except near each end. Around 15–20 m is typical for CT hardwoods; set 0 for open water, fields or winter-leaf-off optimism.</p>
- <span class="lbl">Link profile source</span>
- <select class="in" id="sSrc"><option value="3dep">USGS 3DEP LiDAR (1 m where flown)</option><option value="tile">Terrain tiles (~5–10 m, faster)</option></select>
  <span class="lbl">Saved plan</span>
  <div class="row">
   <button class="btn sm" id="bExpJ">Export JSON</button><button class="btn sm" id="bExpK">Export KML</button>
@@ -309,12 +311,12 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
  <div class="pov-read glass mono" id="povRead"></div>
  <div class="pov-tap glass" id="povTap" hidden></div>
  <div class="pov-bot">
+  <div class="pov-lm mono" id="povLm"></div>
   <div class="pov-chips" id="povChips"></div>
   <div class="pov-ctl">
    <div class="pov-hgt glass"><button class="btn sm" id="povDn" aria-label="Lower">−</button><span class="mono" id="povH"></span><button class="btn sm" id="povUp" aria-label="Raise">+</button></div>
-   <button class="btn sm" id="povTint" aria-pressed="true">Coverage</button>
-   <button class="btn sm" id="povFog" aria-pressed="true">Fog</button>
-   <button class="btn sm" id="povZoom" aria-pressed="false">Binoculars</button>
+   <button class="btn sm" id="povMode">View: Photo</button>
+   <button class="btn sm" id="povAR" aria-pressed="false">AR</button>
   </div>
  </div>
  <div class="pov-load" id="povLoad"><div class="h" style="font-size:18px" id="povMsg">Loading…</div><div class="bar"><i id="povBar"></i></div><small style="color:var(--mute)">Drag to look · pinch to zoom · tap ground for range</small></div>
@@ -343,6 +345,7 @@ const S={units:'imp',freq:906.875,preset:'LongFast',k:1.333,canopy:0,rxH:1.5,rxG
 let nodes=[], seq=1, mode='add', selId=null, linkA=null, linkB=null, cands=[], lastLink=null, lastView=null, busy=false;
 
 try{const j=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('ridgeline.v1')||'null');if(j){Object.assign(S,j.S||{});nodes=j.nodes||[];seq=j.seq||nodes.length+1}}catch(e){}
+S.src='3dep';S.k=1.333;S.rxG=1;   // fine-tuning removed: fixed sensible defaults
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,nodes,seq}))}catch(e){}};
 
 /* ================= helpers ================= */
@@ -501,12 +504,12 @@ function analyze(A,B,P){
 
 /* ================= viewshed ================= */
 function rays(o,hAgl,R,N,step,z,tgt){
- const ns=Math.floor(R/step),out=new Uint8Array(N*ns),cl=Math.cos(rad(o.lat)),z0=elev(o.lat,o.lon,z)+hAgl,k2=2*S.k*RE;
+ const ns=Math.floor(R/step),out=new Uint8Array(N*ns),hz=new Float32Array(N),cl=Math.cos(rad(o.lat)),z0=elev(o.lat,o.lon,z)+hAgl,k2=2*S.k*RE;
  for(let r=0;r<N;r++){const b=r/N*2*Math.PI,dla=Math.cos(b)*step/111320,dlo=Math.sin(b)*step/(111320*cl);let mx=-Infinity;
   for(let s=1;s<=ns;s++){const d=s*step,e=elev(o.lat+dla*s,o.lon+dlo*s,z)-d*d/k2;
    const ts=(e+tgt-z0)/d;if(ts>=mx){const m=(ts-mx)*d;out[r*ns+s-1]=mx===-Infinity||m>10?3:m>3?2:1}
-   const os=(e+(d>60?S.canopy:0)-z0)/d;if(os>mx)mx=os}}
- return {o,N,ns,step,R,data:out,ground:z0-hAgl}}
+   const os=(e+(d>60?S.canopy:0)-z0)/d;if(os>mx)mx=os}hz[r]=mx===-Infinity?0:Math.atan(mx)*180/Math.PI}
+ return {o,N,ns,step,R,data:out,hz,ground:z0-hAgl}}
 function sampleRay(v,lat,lon){const cl=Math.cos(rad(v.o.lat)),dy=(lat-v.o.lat)*111320,dx=(lon-v.o.lon)*111320*cl,d=Math.hypot(dx,dy);
  if(d<v.step*.5)return 3;if(d>v.R)return 0;let b=Math.atan2(dx,dy);if(b<0)b+=2*Math.PI;
  const r=Math.round(b/(2*Math.PI)*v.N)%v.N,s=Math.min(v.ns,Math.max(1,Math.round(d/v.step)))-1;return v.data[r*v.ns+s]}
@@ -518,18 +521,20 @@ const map=L.map('map',{zoomControl:false,preferCanvas:true,maxZoom:19}).setView(
 map.createPane('shade').style.zIndex=250;map.createPane('cov').style.zIndex=390;
 const bases={
  sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,className:'base',attribution:'Imagery © Esri'}),
- topo:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,className:'base',attribution:'© OpenTopoMap, © OSM'}),
- dark:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,className:'base',attribution:'© CARTO, © OSM'})};
+ topo:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,className:'base',attribution:'© OpenTopoMap, © OSM'})};
 const Shade=L.TileLayer.extend({getTileUrl(c){const n=2**c.z,sz=40075016.68557849/n,x0=-20037508.342789244+c.x*sz,y1=20037508.342789244-c.y*sz;
  return USGS+'/exportImage?bbox='+[x0,y1-sz,x0+sz,y1].join(',')+'&bboxSR=3857&imageSR=3857&size=256,256&format=png&f=image&renderingRule='+encodeURIComponent('{"rasterFunction":"Hillshade Gray"}')}});
 const shade=new Shade('',{pane:'shade',maxZoom:19,minZoom:8,attribution:'LiDAR: USGS 3DEP'});
-let base=null;
+let base=null;if(S.base==='dark')S.base='sat';
 function applyLayers(){if(base)map.removeLayer(base);base=bases[S.base]||bases.sat;base.addTo(map);
  const sp=map.getPane('shade');sp.style.mixBlendMode=S.base==='dark'?'screen':'multiply';sp.style.opacity=S.base==='dark'?S.shadeOp*.5:S.shadeOp;
  if(S.shade)shade.addTo(map);else map.removeLayer(shade);
  map.getPane('cov').style.display=S.cov?'':'none';
  document.querySelectorAll('#baseSeg button').forEach(b=>b.classList.toggle('p',b.dataset.b===S.base));$('#vShade').textContent=Math.round(S.shadeOp*100)+'%'}
 applyLayers();
+let elT=0;async function elUnder(){const c=map.getCenter(),id=++elT,z=Math.min(15,Math.max(10,map.getZoom()));if(map.getZoom()<9){$('#retEl').textContent='';return}
+ try{const r=await ensure(c.lat-1e-4,c.lng-1e-4,c.lat+1e-4,c.lng+1e-4,z);if(id!==elT)return;if(r.bad){$('#retEl').textContent='';return}$('#retEl').textContent=fH(elev(c.lat,c.lng,z))+' MSL'}catch(e){}}
+map.on('moveend',elUnder);
 const posUp=()=>{const c=map.getCenter();$('#posLL').textContent=Math.abs(c.lat).toFixed(4)+(c.lat>=0?'N ':'S ')+Math.abs(c.lng).toFixed(4)+(c.lng>=0?'E':'W');$('#posZ').textContent='Z'+map.getZoom()+' · '+S.preset};
 map.on('move',posUp);
 map.on('moveend',()=>{S.view={c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()};save()});
@@ -585,7 +590,7 @@ async function runView(o,isTmp){
  covOverlay=L.imageOverlay(cv.toDataURL(),[[s,w],[n,e]],{pane:'cov',opacity:.75}).addTo(map);
  covRing=L.circle([o.lat,o.lon],{radius:R,color:'#fff',weight:1.5,fill:false,dashArray:'4 6',pane:'cov'}).addTo(map);
  const inCircle=Math.PI*R*R/G.cellA;
- lastView={o,state:'done',ground:v.ground,area:(cnt[1]+cnt[2]+cnt[3])*G.cellA,strong:cnt[3]*G.cellA,pct:(cnt[1]+cnt[2]+cnt[3])/inCircle*100,R,warn};
+ lastView={o,state:'done',hz:v.hz,ground:v.ground,area:(cnt[1]+cnt[2]+cnt[3])*G.cellA,strong:cnt[3]*G.cellA,pct:(cnt[1]+cnt[2]+cnt[3])/inCircle*100,R,warn};
  busy=false;render()}
 function clearView(){if(covOverlay)map.removeLayer(covOverlay);if(covRing)map.removeLayer(covRing);covOverlay=covRing=null;lastView=null;showTmp(null);render()}
 function setBar(p){const b=$('#pbar');if(b)b.style.width=Math.round(p*100)+'%'}
@@ -621,7 +626,7 @@ function render(){
  $('#pTitle').textContent=TITLES[mode];
  $('#pCnt').textContent=mode==='add'?nodes.length+' placed':S.preset+' · '+S.freq+' MHz';
  $('#panel').innerHTML=({add:pAdd,link:pLink,view:pView,scout:pScout})[mode]();
- bind();if(mode==='link'&&lastLink)requestAnimationFrame(drawProfile)}
+ bind();if(mode==='link'&&lastLink)requestAnimationFrame(drawProfile);if(mode==='view'&&lastView&&lastView.hz)requestAnimationFrame(drawHorizon)}
 
 function radioOpts(nd){return RADIOS.map((r,i)=>`<option value="${i}" ${r.tx===nd.tx&&r.gain===nd.gain?'selected':''}>${r.n}</option>`).join('')+`<option value="c" ${RADIOS.some(r=>r.tx===nd.tx&&r.gain===nd.gain)?'':'selected'}>Custom</option>`}
 function pAdd(){
@@ -631,7 +636,6 @@ function pAdd(){
  if(nd)h+=`${nd.locked?'<p class="note" style="margin-top:4px">Locked: can’t be moved, edited or deleted. Swipe right in the list or tap Unlock.</p>':''}<fieldset ${nd.locked?'disabled':''} style="border:0;margin:0;padding:0;min-width:0"><div class="g2"><div><span class="lbl">Name</span><input class="in" id="eName" value="${esc(nd.name)}"></div>
   <div><span class="lbl">Antenna height (${imp()?'ft':'m'} AGL)</span><input class="in" id="eH" type="number" step="1" inputmode="decimal" value="${hOut(nd.h)}"></div></div>
   <span class="lbl">Radio</span><select class="in" id="eR">${radioOpts(nd)}</select>
-  <div class="g3" style="margin-top:8px"><div><span class="lbl">TX dBm</span><input class="in" id="eTx" type="number" step="1" value="${nd.tx}"></div><div><span class="lbl">Gain dBi</span><input class="in" id="eG" type="number" step="0.1" value="${nd.gain}"></div><div><span class="lbl">Cable loss dB</span><input class="in" id="eL" type="number" step="0.1" value="${nd.loss}"></div></div>
   </fieldset><div class="g3" style="margin-top:10px"><div class="stat"><span>Ground</span><b>${nd.ground==null?'…':fH(nd.ground)}</b></div><div class="stat"><span>Antenna MSL</span><b>${nd.ground==null?'…':fH(nd.ground+nd.h)}</b></div><div class="stat"><span>EIRP</span><b>${(nd.tx+nd.gain-nd.loss).toFixed(1)} dBm</b></div></div>
   <div class="row" style="margin-top:10px"><button class="btn sm" id="eView">Coverage</button><button class="btn sm p" id="ePov">POV</button><button class="btn sm" id="eCopy">Copy coords</button><button class="btn sm" id="eLock">${nd.locked?'Unlock':'Lock'}</button>${nd.locked?'':'<button class="btn sm d" id="eDel">Delete</button>'}</div>`;
  h+=`<ul class="list">${nodes.map(x=>`<li data-id="${x.id}" class="sw${x.id===selId?' sel':''}"><div class="sw-bg" aria-hidden="true"><span class="l">${x.locked?'UNLOCK':'LOCK'}</span><span class="r">DELETE</span></div><div class="sw-fg"><span class="dot${x.locked?' lk':''}">${esc(x.tag)}</span><span class="t"><b>${esc(x.name)}${x.locked?'<span class="lk-tag">LOCKED</span>':''}</b><small>${fH(x.h)} AGL · ${x.ground==null?'—':fH(x.ground+x.h)+' MSL'} · ${(x.tx+x.gain-x.loss).toFixed(0)} dBm EIRP</small></span></div></li>`).join('')}</ul><p class="sw-help">← swipe to delete · swipe to lock →</p>`;
@@ -654,6 +658,7 @@ function pView(){
  if(lastView&&lastView.state==='load')return `<p class="note" style="font-size:14px">Loading terrain and tracing 1,440 radials…</p><div class="bar"><i id="pbar" style="width:${lastView.p*100}%"></i></div>`;
  if(lastView&&lastView.state==='done'){const o=lastView.o;return `<div class="verdict v-mono"><b>${fA(lastView.area)}</b><small>${esc(o.name)} at ${fH(o.h)} AGL sees ${lastView.pct.toFixed(0)}% of a ${fD(lastView.R)} radius</small></div>
   <div class="g3"><div class="stat"><span>Ground</span><b>${fH(lastView.ground)}</b></div><div class="stat"><span>Solid LOS</span><b>${fA(lastView.strong)}</b></div><div class="stat"><span>Receiver</span><b>${fH(S.tgtH)}</b></div></div>
+  <span class="lbl">360° horizon from this site</span><div class="prof" style="height:120px;margin-top:0"><canvas id="hzc"></canvas></div><p class="note" id="hzn" style="margin-top:0"></p>
   <div class="legend"><span><i style="background:rgba(255,255,255,.75)"></i>Clear by 10 m+</span><span><i style="background:rgba(255,255,255,.5)"></i>3–10 m</span><span><i style="background:rgba(255,255,255,.28)"></i>Grazing</span></div>
   ${sl}<div class="row" style="margin-top:10px"><button class="btn sm p" id="vPov">POV</button><button class="btn sm" id="vRe">Re-run</button>${o.tmp?'<button class="btn sm" id="vAdd">Add as node</button>':''}<button class="btn sm" id="vClr">Clear</button></div>
   <p class="note">Line of sight only, using terrain tiles (~10–15 m) plus your canopy setting. Shaded areas are where a ${fH(S.tgtH)} receiver can see the antenna; beyond the ridge shadows you'll only get diffraction and bounce.${lastView.warn?'<br><b style="color:var(--ember)">'+esc(lastView.warn)+'</b>':''}</p>`}
@@ -688,7 +693,25 @@ function drawProfile(){
  g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(R.hA));g.lineTo(X(R.D),Y(R.hB));g.stroke();
  g.fillStyle='#fff';[[0,R.hA,rows[0].g],[R.D,R.hB,rows[rows.length-1].g]].forEach(([d,h,gr2])=>{g.fillRect(X(d)-1,Y(h),2,Y(gr2)-Y(h));g.beginPath();g.arc(X(d),Y(h),3.5,0,7);g.fill()});
  if(R.wi>0&&R.worst<.6){const r=rows[R.wi];g.strokeStyle='#fff';g.lineWidth=1.5;g.fillStyle='#000';g.beginPath();g.arc(X(r.d),Y(r.top),5,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(X(r.d)-3,Y(r.top)-3);g.lineTo(X(r.d)+3,Y(r.top)+3);g.moveTo(X(r.d)+3,Y(r.top)-3);g.lineTo(X(r.d)-3,Y(r.top)+3);g.stroke()}}
-addEventListener('resize',()=>{if(mode==='link')drawProfile()});
+addEventListener('resize',()=>{if(mode==='link')drawProfile();if(mode==='view')drawHorizon()});
+/* 360° skyline: elevation angle of the terrain horizon around the site; node bearings marked */
+function drawHorizon(){
+ const cv=$('#hzc');if(!cv||!lastView||!lastView.hz)return;const hz=lastView.hz,N=hz.length,o=lastView.o,dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+ let lo=0,hi=0;for(const a of hz){lo=Math.min(lo,a);hi=Math.max(hi,a)}lo=Math.min(lo,-1)-.5;hi=Math.max(hi,1)+.8;
+ const pt=16,pb=16,X=b=>b/360*W,Y=a=>pt+(1-(a-lo)/(hi-lo))*(H-pt-pb);
+ g.fillStyle='rgba(255,255,255,.06)';g.fillRect(0,pt,W,Y(0)-pt);
+ g.strokeStyle='rgba(255,255,255,.35)';g.setLineDash([3,4]);g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();g.setLineDash([]);
+ g.beginPath();g.moveTo(0,H-pb);for(let i=0;i<=N;i++)g.lineTo(X(i/N*360),Y(hz[i%N]));g.lineTo(W,H-pb);g.closePath();
+ const gr=g.createLinearGradient(0,pt,0,H-pb);gr.addColorStop(0,'#8a8a8a');gr.addColorStop(1,'#1a1a1a');g.fillStyle=gr;g.fill();
+ g.strokeStyle='#fff';g.lineWidth=1.2;g.beginPath();for(let i=0;i<=N;i++){const x=X(i/N*360),y=Y(hz[i%N]);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ g.font='600 11px "Barlow Condensed",sans-serif';g.textAlign='center';g.fillStyle='#bbb';
+ [['N',0],['E',90],['S',180],['W',270],['N',360]].forEach(([t,b])=>{const x=Math.min(W-6,Math.max(6,X(b)));g.fillText(t,x,H-3)});
+ for(const nd of nodes){if(dist(nd,o)<5)continue;const b=bearing(o,nd),x=X(b);g.fillStyle='#f0612a';g.beginPath();g.moveTo(x-4,1);g.lineTo(x+4,1);g.lineTo(x,8);g.fill();g.fillStyle='#fff';g.fillText(nd.tag,Math.min(W-10,Math.max(10,x)),14.5)}
+ let best=0;for(let i=1;i<N;i++)if(hz[i]<hz[best])best=i;let worst=0;for(let i=1;i<N;i++)if(hz[i]>hz[worst])worst=i;
+ const cl=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'],cp=b=>cl[Math.round(b/22.5)%16];
+ const op=hz.filter(a=>a<=0).length/N*100;
+ $('#hzn').textContent=`Open below the horizon ${op.toFixed(0)}% of the way around. Lowest ${cp(best/N*360)} (${hz[best].toFixed(1)}°), highest ${cp(worst/N*360)} (+${hz[worst].toFixed(1)}°).`}
 
 /* ================= panel bindings ================= */
 function bind(){
@@ -700,7 +723,6 @@ function bind(){
   on('#eName','onchange',e=>{nd.name=e.target.value.trim()||nd.tag;save();drawNodes();render()});
   on('#eH','onchange',e=>{const v=parseFloat(e.target.value);if(v>=0){nd.h=hIn(v);save();render()}});
   on('#eR','onchange',e=>{const r=RADIOS[+e.target.value];if(r){nd.tx=r.tx;nd.gain=r.gain;nd.loss=r.loss;save();render()}});
-  ['Tx','G','L'].forEach((k,i)=>on('#e'+k,'onchange',e=>{const v=parseFloat(e.target.value);if(isFinite(v)){nd[['tx','gain','loss'][i]]=v;save();render()}}));
   on('#eDel','onclick',()=>delNode(nd));
   on('#eLock','onclick',()=>lockNode(nd));
   on('#eView','onclick',()=>{setMode('view');runView(nd)});
@@ -759,19 +781,14 @@ $('#cShade').checked=S.shade;$('#cShade').onchange=e=>{S.shade=e.target.checked;
 $('#rShade').value=S.shadeOp;$('#rShade').oninput=e=>{S.shadeOp=+e.target.value;applyLayers();save()};
 $('#cCov').checked=S.cov;$('#cCov').onchange=e=>{S.cov=e.target.checked;applyLayers();save()};
 $('#sPre').innerHTML=Object.keys(PRESETS).map(k=>`<option>${k}</option>`).join('');
-function fillSet(){const reg=['906.875','869.525','923.875'].includes(String(S.freq))?String(S.freq):'custom';
- $('#sReg').value=reg;$('#sFreq').value=S.freq;$('#sPre').value=S.preset;$('#sUnit').value=S.units;$('#sK').value=S.k;
- $('#sRx').value=hOut(S.rxH);$('#sRxG').value=S.rxG;$('#sCan').value=S.canopy;$('#vCan').textContent=fH(S.canopy);$('#sSrc').value=S.src;
+function fillSet(){$('#sReg').value=['906.875','869.525','923.875'].includes(String(S.freq))?String(S.freq):'906.875';$('#sPre').value=S.preset;$('#sUnit').value=S.units;
+ $('#sRx').value=hOut(S.rxH);$('#sCan').value=S.canopy;$('#vCan').textContent=fH(S.canopy);
  document.querySelectorAll('.uH').forEach(e=>e.textContent=imp()?'ft':'m')}
-$('#sReg').onchange=e=>{if(e.target.value!=='custom'){S.freq=+e.target.value;$('#sFreq').value=S.freq;save()}};
-$('#sFreq').onchange=e=>{const v=parseFloat(e.target.value);if(v>100&&v<3000){S.freq=v;save()}};
+$('#sReg').onchange=e=>{S.freq=+e.target.value;save()};
 $('#sPre').onchange=e=>{S.preset=e.target.value;save()};
 $('#sUnit').onchange=e=>{S.units=e.target.value;save();fillSet()};
-$('#sK').onchange=e=>{const v=parseFloat(e.target.value);if(v>.3&&v<10){S.k=v;save()}};
 $('#sRx').onchange=e=>{const v=parseFloat(e.target.value);if(v>=0){S.rxH=hIn(v);save()}};
-$('#sRxG').onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){S.rxG=v;save()}};
 $('#sCan').oninput=e=>{S.canopy=+e.target.value;$('#vCan').textContent=fH(S.canopy);save()};
-$('#sSrc').onchange=e=>{S.src=e.target.value;save()};
 function dl(name,type,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 $('#bExpJ').onclick=()=>dl('mast-plan.json','application/json',JSON.stringify({app:'mast',v:1,settings:S,nodes},null,1));
 $('#bExpK').onclick=()=>dl('mast-nodes.kml','application/vnd.google-earth.kml+xml',`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>MAST plan</name>${nodes.map(n=>`<Placemark><name>${esc(n.name)}</name><description>${esc(n.tag)} · ${n.h.toFixed(1)} m AGL · ${n.tx} dBm · ${n.gain} dBi</description><Point><altitudeMode>relativeToGround</altitudeMode><coordinates>${n.lon},${n.lat},${n.h}</coordinates></Point></Placemark>`).join('')}</Document></kml>`);
@@ -789,33 +806,36 @@ function loadThree(){return window.THREE?Promise.resolve():new Promise((res,rej)
 function povProg(p,t){$('#povBar').style.width=Math.round(p*100)+'%';if(t)$('#povMsg').textContent=t}
 async function openPOV(o,h,look){
  if(POV.on||busy)return;POV.on=true;$('#pov').hidden=false;$('#povLoad').style.display='';$('#povTap').hidden=true;
- $('#povName').textContent=o.tmp?(o.name==='Map point'?'Test site':o.name):o.name;$('#povSub').textContent='';$('#povChips').innerHTML='';povProg(0,'Loading 3D engine…');
- try{await loadThree()}catch(e){toast('Could not load the 3D engine');closePOV();return}
- const R=Math.min(Math.max(S.radius,3000),20000),z=zFor(R),[s,w,n,e]=bboxAround(o.lat,o.lon,R);
- povProg(.05,'Loading LiDAR terrain…');
- let er,warn;try{er=await ensure(s,w,n,e,z,p=>povProg(.05+p*.4));warn=elevOK(er)}catch(err){closePOV();if(!elevFail(err))toast('View area too large');return}
+ $('#povName').textContent=o.tmp?(o.name==='Map point'?'Test site':o.name):o.name;$('#povSub').textContent='';$('#povLm').textContent='';$('#povChips').innerHTML='';povProg(0,'Loading terrain…');
+ const R=Math.min(Math.max(S.radius,3000),20000),z=zFor(R),[s,w,n,e]=bboxAround(o.lat,o.lon,R),cl=Math.cos(rad(o.lat));
+ // every network request fires at once: 3D engine, imagery, landmarks, terrain
+ const pSky=loadSky(),pThree=loadThree().then(()=>true,()=>false),pImg=povImagery({s,w,n,e,R,cl}),pLm=fetchLandmarks(s,w,n,e).catch(()=>null);
+ let er,warn;try{er=await ensure(s,w,n,e,z,p=>povProg(.02+p*.4));warn=elevOK(er)}catch(err){closePOV();if(!elevFail(err))toast('View area too large');return}
  if(!POV.on)return;
- Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl:Math.cos(rad(o.lat)),look,tint:true,yaw:0,pitch:-.03,fov:60,beacons:[]});
- povProg(.45,'Shading terrain & imagery…');await sleep();
- POV.base=await povBase(p=>povProg(.45+p*.35));if(!POV.on)return;
- povProg(.82,'Tracing line of sight…');await sleep();
- POV.texCv=document.createElement('canvas');POV.texCv.width=POV.texCv.height=1024;POV.tex=null;await povTint();if(!POV.on)return;
- povProg(.92,'Building 3D view…');await sleep();if(!POV.on)return;
- povScene();povSub();$('#povLoad').style.display='none';if(warn)toast(warn,6000)}
-function povSub(){$('#povSub').textContent=`${fH(POV.h)} AGL · ${fH(POV.e0)} ground · ${fD(POV.R)} view`;$('#povH').textContent=fH(POV.h)}
-function closePOV(){POV.on=false;$('#pov').hidden=true;clearTimeout(POV.ht);
- if(POV.scene){POV.scene.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material){if(c.material.map)c.material.map.dispose();c.material.dispose()}});POV.scene=null}POV.mesh=null}
-
-async function povBase(prog){
- const T=1024,{s,w,n,e,z}=POV,r=await run('shade',{T,s,w,n,e,z},POV.keys,p=>prog(p*.7));
+ Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl,look,tint:true,yaw:0,pitch:-.03,fov:60,beacons:[],lm:null,lmG:null,lmRects:[],photo:null,ar:false});
+ povProg(.42,'Shading terrain…');
+ const T=1024,r=await run('shade',{T,s,w,n,e,z},POV.keys,p=>povProg(.42+p*.25));if(!POV.on)return;
  POV.p25=r.p25;POV.p50=r.p50;
  const cv=document.createElement('canvas'),sh=document.createElement('canvas');cv.width=cv.height=sh.width=sh.height=T;
- cv.getContext('2d').putImageData(new ImageData(r.rel,T,T),0,0);sh.getContext('2d').putImageData(new ImageData(r.shd,T,T),0,0);prog(.7);
- const im=await povImagery();prog(1);
- if(im){const ig=im.getContext('2d'),gd=ig.getImageData(0,0,T,T),q=gd.data;for(let i=0;i<q.length;i+=4){const l=Math.max(0,Math.min(255,((q[i]*.3+q[i+1]*.59+q[i+2]*.11-128)*1.2+128)*.78));q[i]=q[i+1]=q[i+2]=l}ig.putImageData(gd,0,0);ig.globalCompositeOperation='multiply';ig.globalAlpha=.5;ig.drawImage(sh,0,0);ig.globalCompositeOperation='source-over';ig.globalAlpha=1;return im}
- return cv}
-async function povImagery(){
- const T=1024,{s,w,n,e}=POV,zi=Math.max(1,Math.min(17,Math.round(Math.log2(156543*POV.cl*T/(2*POV.R)))));
+ cv.getContext('2d').putImageData(new ImageData(r.rel,T,T),0,0);sh.getContext('2d').putImageData(new ImageData(r.shd,T,T),0,0);
+ POV.base=cv;POV.texCv=document.createElement('canvas');POV.texCv.width=POV.texCv.height=T;POV.tex=null;
+ povProg(.68,'Tracing line of sight…');await povTint();if(!POV.on)return;
+ POV.relief=cv;POV.mode='photo';$('#pov').classList.remove('nv');$('#povMode').textContent='View: Photo';
+ povProg(.84,'Draping imagery…');const im=await pImg;if(!POV.on)return;
+ if(im){const ig=im.getContext('2d'),gd=ig.getImageData(0,0,T,T),q=gd.data;for(let i=0;i<q.length;i+=4){const l=Math.max(0,Math.min(255,((q[i]*.3+q[i+1]*.59+q[i+2]*.11-128)*1.2+128)*.78));q[i]=q[i+1]=q[i+2]=l}
+  ig.putImageData(gd,0,0);ig.globalCompositeOperation='multiply';ig.globalAlpha=.5;ig.drawImage(sh,0,0);ig.globalCompositeOperation='source-over';ig.globalAlpha=1;POV.base=im;povCompose()}
+ povProg(.93,'Building 3D view…');POV.skyImg=await pSky;
+ if(!await pThree){toast('Could not load the 3D engine');closePOV();return}
+ if(!POV.on)return;
+ povScene();povSub();$('#povLoad').style.display='none';if(warn)toast(warn,6000);
+ $('#povLm').textContent='Finding landmarks…';
+ pLm.then(list=>{if(!POV.on||POV.o!==o)return;if(list)povLandmarks(list);else $('#povLm').textContent='Landmarks unavailable right now'})}
+function povSub(){$('#povSub').textContent=`${fH(POV.h)} AGL · ${fH(POV.e0)} ground · ${fD(POV.R)} view`;$('#povH').textContent=fH(POV.h)}
+function closePOV(){arOff();POV.on=false;$('#pov').hidden=true;clearTimeout(POV.ht);
+ if(POV.scene){POV.scene.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material){if(c.material.map)c.material.map.dispose();c.material.dispose()}});POV.scene=null}POV.mesh=null}
+
+async function povImagery({s,w,n,e,R,cl}){
+ const T=1024,zi=Math.max(1,Math.min(17,Math.round(Math.log2(156543*cl*T/(2*R)))));
  const x0=lon2x(w,zi),x1=lon2x(e,zi),y0=lat2y(n,zi),y1=lat2y(s,zi),sx=T/(x1-x0),sy=T/(y1-y0);
  const cv=document.createElement('canvas');cv.width=cv.height=T;const g=cv.getContext('2d');let ok=0,tot=0;const jobs=[];
  for(let tx=Math.floor(x0/256);tx<=Math.floor(x1/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor(y1/256);ty++){tot++;
@@ -824,9 +844,118 @@ async function povImagery(){
    im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zi}/${ty}/${tx}`}))}
  await Promise.all(jobs);if(ok<tot*.8)return null;try{g.getImageData(0,0,1,1)}catch(err){return null}return cv}
 
+/* ================= landmarks: OpenStreetMap via Overpass ================= */
+const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const lmCache=new Map();
+async function fetchLandmarks(s,w,n,e){
+ const key=[s,w,n,e].map(v=>v.toFixed(2)).join(',');if(lmCache.has(key))return lmCache.get(key);
+ const B=[s,w,n,e].map(v=>v.toFixed(5)).join(',');
+ const q=`[out:json][timeout:20];(node["natural"~"^(peak|hill)$"]["name"](${B});node["place"~"^(city|town|village)$"]["name"](${B});node["man_made"~"^(tower|mast|communications_tower)$"](${B}););out body qt;(way["man_made"~"^(tower|mast|communications_tower)$"](${B});way["natural"="water"]["name"](${B});relation["natural"="water"]["name"](${B});way["landuse"="reservoir"]["name"](${B}););out tags bb qt;out tags center qt;`;
+ for(const url of OVP){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+  const r=await fetch(url,{method:'POST',body:new URLSearchParams({data:q}),signal:ac.signal});clearTimeout(to);if(!r.ok)continue;
+  const list=parseLm((await r.json()).elements||[]);lmCache.set(key,list);return list}catch(err){}}
+ return null}
+function parseLm(els){
+ const by=new Map();
+ for(const el of els){const id=el.type+el.id,o=by.get(id)||{t:el.tags||{}};
+  if(el.lat!=null){o.lat=el.lat;o.lon=el.lon}
+  if(el.bounds){o.bb=el.bounds;if(o.lat==null){o.lat=(el.bounds.minlat+el.bounds.maxlat)/2;o.lon=(el.bounds.minlon+el.bounds.maxlon)/2}}
+  if(el.center&&el.type!=='node'){o.lat=el.center.lat;o.lon=el.center.lon}
+  by.set(id,o)}
+ const out=[];
+ for(const o of by.values()){if(o.lat==null)continue;const t=o.t,nm=t.name;let k=null,label=nm,hgt=0,pr=0;
+  if(t.natural==='peak'||t.natural==='hill'){k='peak';pr=t.natural==='peak'?3:2.2}
+  else if(t.place){k='town';pr={city:4,town:3,village:1.6}[t.place]||1}
+  else if(t.man_made){const tt=t['tower:type']||'';
+   if(t.man_made==='tower'&&tt&&!/communication|observation|radar|transmission/.test(tt))continue;
+   hgt=parseFloat(t.height)||(t.man_made==='tower'?25:60);
+   if(t.man_made==='tower'&&!tt&&!nm&&hgt<20)continue;
+   k='tower';label=nm||(tt==='observation'?'Fire tower':'Comm tower');pr=tt==='observation'?3:2.6}
+  else if(t.natural==='water'||t.landuse==='reservoir'){k='lake';const b=o.bb;
+   const a=b?(b.maxlat-b.minlat)*111320*(b.maxlon-b.minlon)*111320*Math.cos(rad(o.lat)):0;
+   if(b&&a<150000)continue;pr=1.2+Math.log10(Math.max(a,1e5)/1e5)}
+  if(!k||!label)continue;
+  out.push({k,name:String(label).slice(0,42),lat:o.lat,lon:o.lon,hgt,pr})}
+ return out}
+function losClear(o,h,t,hB,z){const D=dist(o,t),n=Math.max(40,Math.min(300,D/25|0)),k2=2*S.k*RE,hA=elev(o.lat,o.lon,z)+h;
+ for(let i=1;i<n*.97;i++){const f=i/n,d1=D*f,ter=elev(o.lat+(t.lat-o.lat)*f,o.lon+(t.lon-o.lon)*f,z)+d1*(D-d1)/k2;if(ter>hA+(hB-hA)*f+1)return false}return true}
+function lmGlyph(g,k,x,y){g.save();g.fillStyle=g.strokeStyle='#fff';g.lineWidth=2.2;g.lineCap='round';g.beginPath();
+ if(k==='peak'){g.moveTo(x-8,y+7);g.lineTo(x,y-8);g.lineTo(x+8,y+7);g.closePath();g.fill()}
+ else if(k==='town'){g.rect(x-5.5,y-5.5,11,11);g.fill()}
+ else if(k==='tower'){g.moveTo(x-6,y+9);g.lineTo(x,y-7);g.lineTo(x+6,y+9);g.moveTo(x-3.4,y+2);g.lineTo(x+3.4,y+2);g.stroke();g.fillStyle='#f0612a';g.beginPath();g.arc(x,y-8,3,0,7);g.fill()}
+ else{for(const dy of [-3,4]){g.moveTo(x-9,y+dy);g.quadraticCurveTo(x-4.5,y+dy-5,x,y+dy);g.quadraticCurveTo(x+4.5,y+dy+5,x+9,y+dy)}g.stroke()}
+ g.restore()}
+function lmTex(k,name,sub){
+ const c=document.createElement('canvas'),f1='600 27px "Barlow Condensed",Inter,sans-serif',f2='500 17px "JetBrains Mono",monospace';name=name.toUpperCase();
+ let g=c.getContext('2d');g.font=f1;const w1=g.measureText(name).width+name.length*1.6;g.font=f2;const w2=g.measureText(sub).width;
+ const W=Math.ceil(Math.max(w1+34,w2)+14),H=100;c.width=W;c.height=H;
+ g=c.getContext('2d');const cx=W/2;g.textAlign='center';g.lineJoin='round';
+ g.font=f1;if('letterSpacing' in g)g.letterSpacing='1.6px';
+ const tx=cx+14;g.strokeStyle='rgba(0,0,0,.85)';g.lineWidth=6;g.strokeText(name,tx,30);g.fillStyle='#fff';g.fillText(name,tx,30);
+ lmGlyph(g,k,tx-w1/2-15,21);
+ if('letterSpacing' in g)g.letterSpacing='0px';g.font=f2;g.lineWidth=5;g.strokeText(sub,cx,53);g.fillStyle='#c4c4c4';g.fillText(sub,cx,53);
+ g.beginPath();g.moveTo(cx,62);g.lineTo(cx,H-5);g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=3.5;g.stroke();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.3;g.stroke();
+ g.fillStyle='#fff';g.beginPath();g.arc(cx,H-5,3.2,0,7);g.fill();
+ const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return {t,a:W/H}}
+function povLandmarks(list){
+ if(!POV.scene)return;const T=THREE,{o,h,R,z,e0,cl}=POV,k2=2*S.k*RE;
+ if(POV.lmG){POV.scene.remove(POV.lmG);POV.lmG.children.forEach(c=>{c.material.map.dispose();c.material.dispose()})}
+ const cap={peak:22,town:16,tower:22,lake:10},cnt={peak:0,town:0,tower:0,lake:0},cand=[];
+ for(const L0 of list){const d=dist(o,L0);if(d<80||d>R*.97)continue;
+  const gr=elev(L0.lat,L0.lon,z),top=gr+(L0.k==='tower'?L0.hgt:L0.k==='town'?8:L0.k==='lake'?2:3);
+  if(!losClear(o,h,L0,top,z))continue;
+  cand.push({...L0,d,gr,top,score:L0.pr*3-d/R*2.5+(L0.k==='peak'?Math.max(0,gr-e0)/120:0)})}
+ cand.sort((a,b)=>b.score-a.score);
+ const g=new T.Group(),items=[];
+ for(const c of cand){if(cnt[c.k]>=cap[c.k])continue;cnt[c.k]++;
+  const dx=(c.lon-o.lon)*111320*cl,dn=(c.lat-o.lat)*111320,y=c.top-e0-c.d*c.d/k2;
+  const sub=fD(c.d)+(c.k==='peak'?' · '+fH(c.gr):c.k==='tower'?' · '+fH(c.hgt)+' tall':'');
+  const lt=lmTex(c.k,c.name,sub),sp=new T.Sprite(new T.SpriteMaterial({map:lt.t,depthTest:false,sizeAttenuation:false,fog:false,transparent:true}));
+  sp.center.set(.5,0);sp.scale.set(.075*lt.a,.075,1);sp.position.set(dx,y,-dn);sp.renderOrder=8;
+  sp.userData={pr:c.score,k:c.k,name:c.name,d:c.d,lat:c.lat,lon:c.lon,gr:c.gr,brg:bearing(o,c)};g.add(sp);items.push(sp)}
+ POV.lmG=g;POV.lm=items;POV.scene.add(g);POV.dirty=true;
+ const parts=[['peak','peaks'],['town','towns'],['tower','towers'],['lake','lakes']].filter(([k])=>cnt[k]).map(([k,w])=>cnt[k]+' '+w);
+ $('#povLm').textContent=parts.length?'In view: '+parts.join(' · '):'No named landmarks in view'}
+function povDeclutter(){
+ if(!POV.lm)return;const v=new THREE.Vector3(),Hh=innerHeight,Ww=innerWidth,f=Hh/(2*Math.tan(rad(POV.fov/2))),taken=[];POV.lmRects=[];
+ for(const sp of POV.lm.slice().sort((a,b)=>b.userData.pr-a.userData.pr)){
+  v.copy(sp.position).project(POV.cam);if(v.z>1||Math.abs(v.x)>1.3||Math.abs(v.y)>1.3){sp.visible=false;continue}
+  const x=(v.x+1)/2*Ww,y=(1-v.y)/2*Hh,hp=sp.scale.y*f,wp=sp.scale.x*f,r={l:x-wp/2,r:x+wp/2,t:y-hp,b:y-hp*.38,sp};
+  const hit=taken.some(q=>r.l<q.r&&r.r>q.l&&r.t<q.b&&r.b>q.t);sp.visible=!hit;if(!hit){taken.push(r);POV.lmRects.push(r)}}}
+/* AR: aim the POV with the phone's compass and tilt (portrait). No API; needs a device with sensors. */
+let arH=null,arA=null;
+async function arOn(){
+ try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){toast('Motion access was denied');return}}}catch(e){toast('Motion sensors not available');return}
+ let got=false;POV.ar=true;$('#povAR').setAttribute('aria-pressed','true');
+ arH=e=>{let hd=null;if(e.webkitCompassHeading!=null)hd=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)hd=360-e.alpha;if(hd==null||e.beta==null)return;got=true;
+  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;hd=(hd+so+360)%360;
+  const ty=rad(hd);let d=ty-POV.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));POV.yaw+=d*.25;
+  const tp=Math.max(-1.4,Math.min(1.4,rad(e.beta-90)));POV.pitch+=(tp-POV.pitch)*.25;POV.dirty=true};
+ addEventListener('deviceorientationabsolute',arH);addEventListener('deviceorientation',arH);
+ toast('AR on: hold your phone up and turn');setTimeout(()=>{if(POV.ar&&!got){arOff();toast('No compass found on this device')}},2000)}
+function arOff(){if(arH){removeEventListener('deviceorientationabsolute',arH);removeEventListener('deviceorientation',arH);arH=null}POV.ar=false;const b=$('#povAR');if(b)b.setAttribute('aria-pressed','false')}
+function povLmAt(x,y){return (POV.lmRects||[]).find(r=>x>=r.l&&x<=r.r&&y>=r.t-6&&y<=r.b+6)}
+
 function sunsetAz(lat){const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),dec=-23.44*Math.cos(2*Math.PI/365*(doy+10));
  const c=Math.sin(rad(dec))/Math.cos(rad(lat));return 360-Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI}
+/* 360° sky: panorama photo (sky.jpg, seamless, horizon on the bottom row, ~0.23°/px) wrapped on a dome,
+   rotated so its sun sits on today's real sunset azimuth. Falls back to the procedural sky if it can't load. */
+const SKY_SUN_U=0.3886;let skyP=null;
+function loadSky(){return skyP||(skyP=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>{skyP=null;res(null)};im.src='sky.jpg'}))}
 function povSky(){
+ const T=THREE,tx=new T.Texture(POV.skyImg);tx.wrapS=T.RepeatWrapping;tx.minFilter=T.LinearFilter;tx.generateMipmaps=false;tx.needsUpdate=true;
+ if('encoding' in tx)tx.encoding=T.sRGBEncoding;
+ const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sky:{value:tx},sunAz:{value:POV.sunAz},sunU:{value:SKY_SUN_U}},
+  vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:`uniform sampler2D sky;uniform float sunAz,sunU;varying vec3 vP;
+  void main(){vec3 d=normalize(vP);float az=degrees(atan(d.x,-d.z));float el=degrees(asin(clamp(d.y,-1.,1.)));
+   float u=(az-sunAz)/360.+sunU;
+   vec3 c=texture2D(sky,vec2(u,clamp(el/90.,.003,.997))).rgb;
+   c=mix(c,vec3(.025,.027,.03),smoothstep(70.,90.,el));
+   if(el<0.)c=mix(c,vec3(.17,.17,.175),smoothstep(0.,-2.5,el));
+   gl_FragColor=vec4(c,1.);}`});
+ const sky=new T.Mesh(new T.SphereGeometry(POV.R*1.4,96,48),m);sky.renderOrder=-1;sky.position.y=POV.h;POV.sky=sky;return sky}
+function povSkyProc(){
  const T=THREE,a=rad(POV.sunAz);
  const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{sun:{value:new T.Vector3(Math.sin(a),0,-Math.cos(a))}},
   vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
@@ -870,7 +999,7 @@ async function povTint(){
  for(let i=0;i<m.length;i++){const p=pal[m[i]];im.data[i*4]=p[0];im.data[i*4+1]=p[1];im.data[i*4+2]=p[2];im.data[i*4+3]=p[3]}
  og.putImageData(im,0,0);POV.ov=ov;povCompose()}
 function povCompose(){const g=POV.texCv.getContext('2d');g.drawImage(POV.base,0,0,1024,1024);if(POV.tint)g.drawImage(POV.ov,0,0,1024,1024);
- if(POV.tex)POV.tex.needsUpdate=true;POV.dirty=true;$('#povTint').setAttribute('aria-pressed',POV.tint)}
+ if(POV.tex)POV.tex.needsUpdate=true;POV.dirty=true}
 function povGeo(){
  const T=THREE,{o,R,z,e0,cl}=POV,NR=170,NA=540,k2=2*S.k*RE,nv=1+NR*NA,pos=new Float32Array(nv*3),uv=new Float32Array(nv*2);
  const put=(i,dx,dn)=>{const la=o.lat+dn/111320,lo=o.lon+dx/(111320*cl);pos[i*3]=dx;pos[i*3+1]=elev(la,lo,z)-e0-(dx*dx+dn*dn)/k2;pos[i*3+2]=-dn;uv[i*2]=(lo-POV.w)/(POV.e-POV.w);uv[i*2+1]=(la-POV.s)/(POV.n-POV.s)};
@@ -889,7 +1018,7 @@ function povScene(){
  POV.tex=new T.CanvasTexture(POV.texCv);POV.tex.anisotropy=povR.capabilities.getMaxAnisotropy();
  POV.mesh=new T.Mesh(povGeo(),new T.MeshLambertMaterial({map:POV.tex}));sc.add(POV.mesh);
  sc.add(new T.HemisphereLight(0xd9dadc,0x1a1a1a,.62));const sa=rad(POV.sunAz),sun=new T.DirectionalLight(0xffd9c4,.7);sun.position.set(Math.sin(sa),.32,-Math.cos(sa));sc.add(sun);
- sc.add(povSky());POV.fogG=povFogLayer();sc.add(POV.fogG);POV.fogOn=POV.e0>POV.p50;POV.fogG.visible=POV.fogOn;$('#povFog').setAttribute('aria-pressed',POV.fogOn);
+ sc.add(POV.skyImg?povSky():povSkyProc());POV.fogG=povFogLayer();sc.add(POV.fogG);POV.fogOn=POV.e0>POV.p50;POV.fogG.visible=POV.fogOn;
  POV.bea=new T.Group();sc.add(POV.bea);POV.scene=sc;POV.cam=cam;povBeacons();
  const lk=POV.look?POV.beacons.find(b=>b.ref===POV.look):POV.beacons[0];if(lk)povLookAt(lk);
  POV.dirty=true;requestAnimationFrame(povLoop)}
@@ -919,7 +1048,7 @@ function povLookAt(b){POV.yaw=rad(b.brg);POV.pitch=Math.max(-1.4,Math.min(1.4,b.
 function povLoop(){if(!POV.on||!POV.scene)return;requestAnimationFrame(povLoop);
  if(POV.fogOn&&POV.fogG&&!matchMedia('(prefers-reduced-motion:reduce)').matches){POV.fogG.children.forEach((m,i)=>{m.material.map.offset.x+=(i?.00004:.00007);m.material.map.offset.y+=(i?-.00002:.00003)});POV.dirty=true}
  if(!POV.dirty)return;POV.dirty=false;if(POV.sky)POV.sky.position.y=POV.h;
- const c=POV.cam;c.rotation.y=-POV.yaw;c.rotation.x=POV.pitch;c.fov=POV.fov;c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();povR.render(POV.scene,c);povHud()}
+ const c=POV.cam;c.rotation.y=-POV.yaw;c.rotation.x=POV.pitch;c.fov=POV.fov;c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();c.updateMatrixWorld();povDeclutter();povR.render(POV.scene,c);povHud()}
 function povHud(){
  const cv=$('#povHdg'),W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
@@ -932,6 +1061,10 @@ function povHud(){
  g.fillStyle='#f0612a';g.beginPath();g.moveTo(W/2-7,H);g.lineTo(W/2+7,H);g.lineTo(W/2,H-9);g.fill();
  const p=POV.pitch*180/Math.PI;$('#povRead').textContent=`${String(Math.round(yaw)%360).padStart(3,'0')}° · ${p>=0?'+':''}${p.toFixed(1)}° · ${(60/POV.fov).toFixed(1)}×`}
 function povPick(x,y){
+ {const L1=povLmAt(x,y);if(L1){const u=L1.sp.userData,box=$('#povTap'),G={peak:'Peak',town:'Town',tower:'Tower',lake:'Water'}[u.k];
+  box.innerHTML=`<span><b>${esc(u.name)}</b><br><small style="color:var(--mute)">${G} · ${fD(u.d)} · ${Math.round(u.brg)}° · ${fH(u.gr)}</small></span><button class="btn sm" id="povAdd">Add node</button><button class="btn sm p" id="povGo">Stand here</button>`;box.hidden=false;
+  $('#povAdd').onclick=async()=>{const r=RADIOS[1],nd={id:'n'+Date.now(),tag:'R'+seq,name:u.name.slice(0,24),lat:u.lat,lon:u.lon,h:6,tx:r.tx,gain:r.gain,loss:r.loss,ground:null};seq++;nodes.push(nd);save();drawNodes();povBeacons();box.hidden=true;toast('Added '+nd.name);nd.ground=await groundAt(nd);save();render()};
+  $('#povGo').onclick=()=>{const t=tmpPoint({lat:u.lat,lon:u.lon},S.mast);t.name=u.name;closePOV();openPOV(t,S.mast)};return}}
  const T=THREE,rc=new T.Raycaster();rc.setFromCamera(new T.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),POV.cam);const hit=rc.intersectObject(POV.mesh)[0],box=$('#povTap');
  if(!hit){box.hidden=true;return}
  const p=hit.point,lat=POV.o.lat+(-p.z)/111320,lon=POV.o.lon+p.x/(111320*POV.cl),d=Math.hypot(p.x,p.z),b=(Math.atan2(p.x,-p.z)*180/Math.PI+360)%360,c=sampleRay(POV.v,lat,lon),gr=elev(lat,lon,POV.z);
@@ -944,24 +1077,26 @@ function povPick(x,y){
   if(ptrs.size===1)drag={moved:0};else{drag=null;const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),fov:POV.fov}}});
  gl.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(ptrs.size>=2&&pinch){const[a,b]=[...ptrs.values()];POV.fov=Math.min(80,Math.max(5,pinch.fov*pinch.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))));POV.dirty=true;return}
-  if(drag){drag.moved+=Math.abs(dx)+Math.abs(dy);const k=rad(POV.fov)/innerHeight;POV.yaw-=dx*k;POV.pitch=Math.max(-1.4,Math.min(1.4,POV.pitch+dy*k));POV.dirty=true}});
- const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&drag.moved<6&&e.type==='pointerup'&&POV.mesh)povPick(e.clientX,e.clientY);drag=null};
+  if(drag&&!POV.ar){drag.moved+=Math.abs(dx)+Math.abs(dy);const k=rad(POV.fov)/innerHeight;POV.yaw-=dx*k;POV.pitch=Math.max(-1.4,Math.min(1.4,POV.pitch+dy*k));POV.dirty=true}});
+ const up=e=>{if(POV.ar){ptrs.delete(e.pointerId);drag=null;return}ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&drag.moved<6&&e.type==='pointerup'&&POV.mesh)povPick(e.clientX,e.clientY);drag=null};
  gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
  gl.addEventListener('wheel',e=>{e.preventDefault();POV.fov=Math.min(80,Math.max(5,POV.fov*Math.exp(e.deltaY*.001)));POV.dirty=true},{passive:false});
  addEventListener('keydown',e=>{if(!POV.on)return;const k={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,.03],ArrowDown:[0,-.03]}[e.key];
   if(e.key==='Escape')closePOV();else if(k){POV.yaw+=k[0]*POV.fov/60;POV.pitch=Math.max(-1.4,Math.min(1.4,POV.pitch+k[1]*POV.fov/60));POV.dirty=true;e.preventDefault()}});
  addEventListener('resize',()=>{if(POV.on&&povR){povR.setSize(innerWidth,innerHeight,false);POV.dirty=true}});
  $('#povX').onclick=closePOV;
+ // view modes: Photo (imagery) → Relief (LiDAR shading) → Night vision
+ $('#povMode').onclick=()=>{if(!POV.texCv)return;const order=['photo','relief','nv'],nx=order[(order.indexOf(POV.mode||'photo')+1)%3];POV.mode=nx;
+  if(!POV.photo)POV.photo=POV.base;POV.base=nx==='relief'?POV.relief:POV.photo;povCompose();$('#pov').classList.toggle('nv',nx==='nv');
+  $('#povMode').textContent='View: '+{photo:'Photo',relief:'Relief',nv:'Night'}[nx];POV.dirty=true};
+ $('#povAR').onclick=()=>POV.ar?arOff():arOn();
  const setH=dh=>{if(!POV.cam)return;POV.h=Math.max(0,POV.h+dh);POV.cam.position.y=POV.h;povSub();POV.dirty=true;clearTimeout(POV.ht);POV.ht=setTimeout(()=>{if(POV.on){povTint();povBeacons()}},350)};
  $('#povUp').onclick=()=>setH(imp()?1.524:1);$('#povDn').onclick=()=>setH(imp()?-1.524:-1);
- $('#povFog').onclick=()=>{if(!POV.fogG)return;POV.fogOn=!POV.fogOn;POV.fogG.visible=POV.fogOn;$('#povFog').setAttribute('aria-pressed',POV.fogOn);POV.dirty=true};
- $('#povTint').onclick=()=>{if(!POV.ov)return;POV.tint=!POV.tint;povCompose()};
- $('#povZoom').onclick=()=>{POV.fov=POV.fov>20?12:60;$('#povZoom').setAttribute('aria-pressed',POV.fov<20);POV.dirty=true};
 }
 
 /* boot */
-setMode('add');drawNodes();posUp();
-{const sp=$('#splash');const go=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),950)};sp.onclick=go;sp.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()};sp.tabIndex=0}
+setMode('add');drawNodes();posUp();setTimeout(elUnder,400);
+{const sp=$('#splash');const go=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),950);setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{loadThree().catch(()=>{});loadSky()}),2500)};sp.onclick=go;sp.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()};sp.tabIndex=0}
 if(innerWidth<900&&nodes.length===0)sheet.classList.remove('min');
 window.__ridge={analyze,rays,mask,grid,sens,fspl,dist,S,POV,elev,wk:()=>WK};
 }
