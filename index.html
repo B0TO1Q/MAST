@@ -215,7 +215,17 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
 .pov-cross{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:2;
  background:linear-gradient(#fff,#fff) 0 0/8px 1px no-repeat,linear-gradient(#fff,#fff) 0 0/1px 8px no-repeat,linear-gradient(#fff,#fff) 100% 0/8px 1px no-repeat,linear-gradient(#fff,#fff) 100% 0/1px 8px no-repeat,linear-gradient(#fff,#fff) 0 100%/8px 1px no-repeat,linear-gradient(#fff,#fff) 0 100%/1px 8px no-repeat,linear-gradient(#fff,#fff) 100% 100%/8px 1px no-repeat,linear-gradient(#fff,#fff) 100% 100%/1px 8px no-repeat}
 .pov-cross::after{content:"";position:absolute;left:20px;top:20px;width:4px;height:4px;background:var(--ember)}
-.pov-read{position:absolute;left:50%;top:calc(50% + 32px);transform:translateX(-50%);padding:3px 9px;white-space:nowrap;pointer-events:none;z-index:2}
+.pov-read{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(-50%);padding:5px 12px 6px;white-space:nowrap;pointer-events:none;z-index:2;text-align:center;line-height:1.3;min-width:150px}
+.pov-read b{display:block;font:600 21px "JetBrains Mono",monospace;letter-spacing:.01em}
+.pov-read small{display:block;font-size:11px;color:#cfcfcf}
+.pov-read .lmn{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#fff;text-transform:uppercase}
+.pov-read.miss b{color:var(--mute)}
+.pov-lase{position:absolute;right:10px;top:calc(50% + 86px);z-index:2;width:56px;height:56px;border-radius:50%;border:1.5px solid #fff;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;cursor:pointer;color:#fff;padding:0}
+.pov-lase svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.5}
+.pov-lase span{position:absolute;bottom:-17px;font:600 10.5px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#fff;text-shadow:0 1px 2px #000}
+.pov-lase:active{background:var(--ember)}
+.pov-cross.flash{filter:drop-shadow(0 0 6px var(--ember))}
+@media(max-height:640px){.pov-lase{top:auto;bottom:170px}}
 .pov-bot{position:absolute;left:10px;right:10px;bottom:calc(10px + var(--sab));display:flex;flex-direction:column;gap:6px;z-index:2}
 .pov-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .chip{flex:none;display:flex;align-items:center;gap:8px;padding:7px 12px;min-height:44px;border-radius:2px;cursor:pointer;border:1px solid var(--line2);background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:left}
@@ -354,6 +364,7 @@ body.picking .ps{bottom:var(--sab)}
  <canvas class="pov-hdg" id="povHdg"></canvas>
  <div class="pov-cross"></div>
  <div class="pov-read glass mono" id="povRead"></div>
+ <button class="pov-lase" id="povLase" aria-label="Lase: mark the spot under the crosshair"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="#f0612a" stroke="none"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>LASE</span></button>
  <div class="pov-tap glass" id="povTap" hidden></div>
  <div class="pov-side" aria-label="Antenna height">
   <button id="povUp" aria-label="Raise antenna">+</button>
@@ -739,7 +750,7 @@ async function openPOV(o,h,look){
  const pSky=loadSky(),pThree=loadThree().then(()=>true,()=>false),pImg=povImagery({s,w,n,e,R,cl}),pLm=fetchLandmarks(s,w,n,e).catch(()=>null);
  let er,warn;try{er=await ensure(s,w,n,e,z,p=>povProg(.02+p*.4));warn=elevOK(er)}catch(err){closePOV();if(!elevFail(err))toast('View area too large');return}
  if(!POV.on)return;
- Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl,look,tint:true,yaw:0,pitch:-.03,fov:60,beacons:[],lm:null,lmG:null,lmRects:[],photo:null,ar:false,spG:null,netG:null,netSeg:[],covA:null});
+ Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl,look,tint:true,yaw:0,pitch:-.03,fov:60,beacons:[],lm:null,lmG:null,lmRects:[],photo:null,ar:false,spG:null,netG:null,mkG:null,marks:[],netSeg:[],covA:null});
  povProg(.42,'Shading terrain…');
  const T=1024,r=await run('shade',{T,s,w,n,e,z},POV.keys,p=>povProg(.42+p*.25));if(!POV.on)return;
  POV.p25=r.p25;POV.p50=r.p50;
@@ -810,6 +821,7 @@ function lmGlyph(g,k,x,y){g.save();g.fillStyle=g.strokeStyle='#fff';g.lineWidth=
  if(k==='peak'){g.moveTo(x-8,y+7);g.lineTo(x,y-8);g.lineTo(x+8,y+7);g.closePath();g.fill()}
  else if(k==='town'){g.rect(x-5.5,y-5.5,11,11);g.fill()}
  else if(k==='tower'){g.moveTo(x-6,y+9);g.lineTo(x,y-7);g.lineTo(x+6,y+9);g.moveTo(x-3.4,y+2);g.lineTo(x+3.4,y+2);g.stroke();g.fillStyle='#f0612a';g.beginPath();g.arc(x,y-8,3,0,7);g.fill()}
+ else if(k==='mark'){g.beginPath();g.arc(x,y,7.5,0,7);g.stroke();g.fillStyle='#f0612a';g.beginPath();g.arc(x,y,2.6,0,7);g.fill()}
  else if(k==='spot'||k==='site'){g.beginPath();g.moveTo(x,y-9);g.lineTo(x+8,y);g.lineTo(x,y+9);g.lineTo(x-8,y);g.closePath();if(k==='spot'){g.fillStyle='#f0612a';g.fill()}else g.stroke()}
  else{for(const dy of [-3,4]){g.moveTo(x-9,y+dy);g.quadraticCurveTo(x-4.5,y+dy-5,x,y+dy);g.quadraticCurveTo(x+4.5,y+dy+5,x+9,y+dy)}g.stroke()}
  g.restore()}
@@ -841,7 +853,7 @@ function povLandmarks(list){
   const lt=lmTex(c.k,c.name,sub),sp=new T.Sprite(new T.SpriteMaterial({map:lt.t,depthTest:false,sizeAttenuation:false,fog:false,transparent:true}));
   sp.center.set(.5,0);sp.scale.set(.075*lt.a,.075,1);sp.position.set(dx,y,-dn);sp.renderOrder=8;
   sp.userData={pr:c.score,k:c.k,name:c.name,d:c.d,lat:c.lat,lon:c.lon,gr:c.gr,brg:bearing(o,c)};g.add(sp);items.push(sp)}
- POV.lmG=g;POV.lm=items.concat(POV.spG?POV.spG.children:[],POV.netG?POV.netG.children:[]);POV.scene.add(g);POV.dirty=true;
+ POV.lmG=g;POV.lm=items.concat(POV.spG?POV.spG.children:[],POV.netG?POV.netG.children:[],POV.mkG?POV.mkG.children:[]);POV.scene.add(g);POV.dirty=true;
  const parts=[['peak','peaks'],['town','towns'],['tower','towers'],['lake','lakes']].filter(([k])=>cnt[k]).map(([k,w])=>cnt[k]+' '+w);
  $('#povLm').textContent=parts.length?'In view: '+parts.join(' · '):'No named landmarks in view'}
 function povDeclutter(){
@@ -987,10 +999,11 @@ function povHud(){
  {const x=X(POV.sunAz);if(x>-10&&x<W+10){g.save();g.fillStyle='#f0612a';g.beginPath();g.arc(x,7,4,0,7);g.fill();g.restore()}}
  for(const bc of POV.beacons){const x=X(bc.brg);if(x<-8||x>W+8)continue;g.beginPath();g.moveTo(x-6,1);g.lineTo(x+6,1);g.lineTo(x,10);g.closePath();g.strokeStyle='#fff';g.fillStyle='#fff';if(bc.st==='good')g.fill();else{if(bc.st==='bad')g.setLineDash([2,2]);g.stroke();g.setLineDash([])}}
  g.fillStyle='#f0612a';g.beginPath();g.moveTo(W/2-7,H);g.lineTo(W/2+7,H);g.lineTo(W/2,H-9);g.fill();
- const p=POV.pitch*180/Math.PI;$('#povRead').textContent=`${String(Math.round(yaw)%360).padStart(3,'0')}° · ${p>=0?'+':''}${p.toFixed(1)}° · ${(60/POV.fov).toFixed(1)}×`}
+ povRange()}
 function povPick(x,y){
- {const L1=povLmAt(x,y);if(L1){const u=L1.sp.userData,box=$('#povTap'),G={peak:'Peak',town:'Town',tower:'Tower',lake:'Water',spot:'Better spot',site:'Network site'}[u.k];
-  box.innerHTML=`<span><b>${esc(u.name)}</b><br><small style="color:var(--mute)">${G} · ${fD(u.d)} · ${Math.round(u.brg)}° · ${fH(u.gr)}</small></span><button class="btn sm" id="povAdd">Add node</button><button class="btn sm p" id="povGo">Stand here</button>`;box.hidden=false;
+ {const L1=povLmAt(x,y);if(L1){const u=L1.sp.userData,box=$('#povTap'),G={peak:'Peak',town:'Town',tower:'Tower',lake:'Water',spot:'Better spot',site:'Network site',mark:'Range mark'}[u.k];
+  box.innerHTML=`<span><b>${esc(u.name)}</b><br><small style="color:var(--mute)">${G} · ${fD(u.d)} · ${Math.round(u.brg)}° · ${fH(u.gr)}</small></span><button class="btn sm" id="povAdd">Add node</button><button class="btn sm p" id="povGo">Stand here</button>${u.k==='mark'?'<button class="btn sm d" id="povClrM">Clear marks</button>':''}`;box.hidden=false;
+  on2('#povClrM',()=>{POV.marks=[];drawMarks();box.hidden=true;toast('Marks cleared')});
   $('#povAdd').onclick=async()=>{const r=RADIOS[1],nd={id:'n'+Date.now(),tag:'R'+seq,name:u.name.slice(0,24),lat:u.lat,lon:u.lon,h:6,tx:r.tx,gain:r.gain,loss:r.loss,ground:null};seq++;nodes.push(nd);save();drawNodes();povBeacons();box.hidden=true;toast('Added '+nd.name);nd.ground=await groundAt(nd);save();render()};
   $('#povGo').onclick=()=>{const t=tmpPoint({lat:u.lat,lon:u.lon},S.mast);t.name=u.name;standAt(t,S.mast)};return}}
  const T=THREE,rc=new T.Raycaster();rc.setFromCamera(new T.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),POV.cam);const hit=rc.intersectObject(POV.mesh)[0],box=$('#povTap');
@@ -1198,6 +1211,31 @@ on2('#dkMove',()=>{showPick()});
 on2('#dkNet',()=>NET?showNet():openNet());
 on2('#dkSpot',openSpot);
 on2('#dkNodes',openNodes);
+/* ----- rangefinder: march the crosshair ray over the LiDAR terrain (with earth curve), then bisect ----- */
+const fR=d=>imp()?(d<400?Math.round(d*1.0936)+' yd':fD(d)):(d<1000?Math.round(d)+' m':fD(d));
+const CMP=b=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(b/22.5)%16];
+function rangeAt(){if(!POV.cam||!POV.o)return null;
+ const dir=new THREE.Vector3(0,0,-1).applyQuaternion(POV.cam.quaternion),{o,cl,e0,z}=POV,k2=2*S.k*RE,maxT=POV.R*.97;
+ const above=t=>{const x=dir.x*t,zz=dir.z*t,lat=o.lat-zz/111320,lon=o.lon+x/(111320*cl);return POV.h+dir.y*t-(elev(lat,lon,z)-e0-(x*x+zz*zz)/k2)};
+ if(dir.y>.35)return {sky:1};
+ let t=1.5,hit=null;
+ while(t<maxT){const nt=Math.min(maxT,t*1.01+1.2);if(above(nt)<0){let lo=t,hi=nt;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(above(m)<0)hi=m;else lo=m}hit=hi;break}if(nt>=maxT)break;t=nt}
+ if(hit==null)return dir.y>0?{sky:1}:{far:1};
+ const x=dir.x*hit,zz=dir.z*hit,lat=o.lat-zz/111320,lon=o.lon+x/(111320*cl),d=Math.hypot(x,zz),gr=elev(lat,lon,z);
+ return {d,slant:hit,lat,lon,gr,brg:(Math.atan2(dir.x,-dir.z)*180/Math.PI+360)%360,vis:POV.v?sampleRay(POV.v,lat,lon):null}}
+function povRange(){const el=$('#povRead'),y=((POV.yaw*180/Math.PI)%360+360)%360,p=POV.pitch*180/Math.PI,zm=(60/POV.fov).toFixed(1)+'×',r=rangeAt();POV.rng=r;
+ const lm=povLmAt(innerWidth/2,innerHeight/2),lmn=lm?`<small class="lmn">${esc(lm.sp.userData.name)}</small>`:'';
+ if(!r||r.sky||r.far){el.classList.add('miss');el.innerHTML=`${lmn}<b>${r&&r.far?'> '+fR(POV.R):'— — —'}</b><small>${String(Math.round(y)%360).padStart(3,'0')}° ${CMP(y)} · ${p>=0?'+':''}${p.toFixed(1)}° · ${zm}</small>`;return}
+ el.classList.remove('miss');const vis=['hidden from antenna','grazing view','in view','clear view'][r.vis??0];
+ el.innerHTML=`${lmn}<b>${fR(r.d)}</b><small>${String(Math.round(r.brg)).padStart(3,'0')}° ${CMP(r.brg)} · ${fH(r.gr)} · ${p>=0?'+':''}${p.toFixed(1)}°${POV.fov<50?' · '+zm:''}</small><small>${r.vis==null?'':vis}</small>`}
+function drawMarks(){const ms=POV.marks||[];extraLabels('mkG',ms.map((m,i)=>({k:'mark',name:'M'+(i+1),sub:fR(m.d)+' · '+fH(m.gr),lat:m.lat,lon:m.lon,h:1})))}
+on2('#povLase',()=>{const r=POV.rng||rangeAt();if(!r||r.sky||r.far){toast(r&&r.far?'Nothing within '+fD(POV.R)+'. Aim at the ground.':'Aim at the ground to range it.');return}
+ const c=document.querySelector('.pov-cross');c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),250);
+ if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+ POV.marks.push({lat:r.lat,lon:r.lon,gr:r.gr,d:r.d});drawMarks();const n=POV.marks.length,m=POV.marks[n-1];
+ if(n>1){const a=POV.marks[n-2],dd=dist(a,m),dh=m.gr-a.gr;toast(`M${n} · ${fR(m.d)} · M${n-1}→M${n}: ${fR(dd)}, ${dh>=0?'+':'−'}${fH(Math.abs(dh))}`,6000)}
+ else toast(`M1 · ${fR(m.d)} away · ${fH(m.gr)} ground. Lase again to measure between marks.`,5000)});
+
 
 /* boot */
 drawNodes();

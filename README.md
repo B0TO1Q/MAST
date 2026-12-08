@@ -12,6 +12,7 @@ MAST is built around a first-person 3D view (POV). You stand somewhere, look aro
 - LiDAR terrain draped with satellite imagery, under a 360° panorama sky turned so its sun sits at today's real sunset direction, with fog settling in the valleys.
 - Ground shaded by how clearly it can see your antenna.
 - Labels for the peaks, towns, towers and lakes you can actually see. Tap any label, or any patch of ground, to stand there or save it as a node.
+- **Rangefinder**: the crosshair always shows the distance to the ground you're aiming at, plus its bearing, elevation, view angle, whether your antenna can see it, and the name of any landmark under it. Tap **LASE** to drop a range mark. Each new mark also shows its distance and elevation change from the previous one.
 - Raise or lower the antenna with + and − on the right edge. Tap the height to pick a preset.
 - Tap the title card for this spot's elevation, how much ground it covers, and a 360° horizon chart.
 
