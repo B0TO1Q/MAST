@@ -14,6 +14,12 @@ A LiDAR terrain planner for Meshtastic mesh networks and repeater site scouting.
 
 Turn on GitHub Pages (Settings → Pages → Deploy from branch → `main` / root). Then open `https://b0to1q.github.io/MAST/`.
 
+## Using it
+
+- **Swipe a node** in the list: left to delete (with Undo), right to lock. Locked nodes can't be moved, edited or deleted, and "Clear all" keeps them.
+- If elevation data fails to load, MAST shows a warning and won't display results built on missing terrain.
+- Heavy calculations (coverage, scout, POV shading) run in a background worker so the screen stays responsive.
+
 ## Data sources
 
 - USGS 3DEP elevation service: LiDAR hillshade and link-profile elevation (1 m where it has been flown)
