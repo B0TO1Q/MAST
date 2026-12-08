@@ -324,6 +324,64 @@ body.picking .ps{bottom:var(--sab)}
 .big-stat{font:700 38px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
 @media(max-width:380px){.dock span{font-size:10.5px;letter-spacing:.02em}.pov-side button{width:48px}}
 .modal{z-index:3100}
+/* ===== v4: calm glass, camera-app layout ===== */
+:root{--glass:rgba(12,12,14,.52);--glass2:rgba(14,14,16,.86);--hair:rgba(255,255,255,.12);--rad:16px}
+.pov::after{background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.42) 100%)}
+.pov-top{top:calc(12px + var(--sat));left:12px;right:12px;gap:8px;align-items:stretch}
+.pov-t{flex:1 1 auto;min-width:0;background:var(--glass);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(20px) saturate(1.15);border:1px solid var(--hair);border-radius:var(--rad);padding:9px 15px;box-shadow:0 10px 34px rgba(0,0,0,.35)}
+.pov-t b{font-size:16px;font-weight:700;letter-spacing:.06em}
+.pov-t small{font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{flex:none;width:46px;border-radius:var(--rad);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--hair);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#fff;padding:6px 0;box-shadow:0 10px 34px rgba(0,0,0,.3)}
+.ic svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.6}
+.ic span{font:600 9.5px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.ic[aria-pressed=true]{background:#fff}.ic[aria-pressed=true] svg{stroke:#000}.ic[aria-pressed=true] span{color:#000}
+@media(max-width:380px){.ic{width:44px}.pov-t{padding:8px 12px}}
+.pov-hdg{top:calc(74px + var(--sat))}
+.pov-read{background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6);top:calc(50% + 32px)}
+.pov-read b{font-size:24px}
+.hs{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px}
+.hs-v{font-size:12px;min-height:34px;padding:0 10px;border-radius:12px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--hair);color:#fff;cursor:pointer;white-space:nowrap}
+.hs-tr{position:relative;width:46px;height:clamp(130px,25vh,230px);border-radius:23px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--hair);touch-action:none;cursor:ns-resize;overflow:hidden}
+.hs-tr i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,.08))}
+.hs-tr b{position:absolute;left:50%;width:28px;height:4px;margin:0 0 -2px -14px;border-radius:2px;background:#fff;box-shadow:0 0 0 4px rgba(0,0,0,.18)}
+.hs-l{font:600 10px "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e6e6e6;text-shadow:0 1px 3px #000}
+.pov-bot{left:12px;right:12px;bottom:calc(16px + var(--sab))}
+.dock{grid-template-columns:1fr 1fr auto 1fr 1fr;align-items:center;gap:4px;padding:8px 10px;max-width:520px;width:100%;margin:0 auto;border-radius:26px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);border:1px solid var(--hair);box-shadow:0 14px 44px rgba(0,0,0,.5)}
+.dock button{min-height:56px;border-radius:16px}
+.dock button[aria-pressed=true]{background:rgba(255,255,255,.16);color:#fff}.dock button[aria-pressed=true] svg{stroke:#fff}
+.dock .shutter{position:relative;width:76px;height:76px;min-height:0;margin:-30px 4px 0;padding:0;border-radius:50%;background:rgba(10,10,12,.62);border:3px solid #fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.dock .shutter i{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .12s ease}
+.dock .shutter i::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ember)}
+.dock .shutter:active i{transform:scale(.88)}
+.dock .shutter::after{content:"LASE";position:absolute;bottom:-17px;left:0;right:0;text-align:center;font:600 10px "Barlow Condensed",sans-serif;letter-spacing:.18em;color:#ddd}
+.dock .shutter:hover{background:rgba(10,10,12,.62)}
+.pov-tap{border-radius:var(--rad);bottom:calc(124px + var(--sab));background:var(--glass2);border:1px solid var(--hair);padding:12px 14px;box-shadow:0 14px 44px rgba(0,0,0,.5)}
+.pov-tap .btn{border-radius:12px;min-height:44px;width:100%}
+.pov-tap{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:min(360px,calc(100vw - 24px))!important}
+.pov-tap>span{grid-column:1/-1}
+.pov-tap #povClrM{grid-column:1/-1}
+.pov-tap[hidden]{display:none!important}
+.pov-load.quiet{background:none;place-content:start center;padding-top:calc(118px + var(--sat));pointer-events:none}
+.pov-load.quiet small{display:none}.pov-load.quiet .h{font-size:13px!important;text-shadow:0 1px 3px #000}
+.pov-load.quiet .bar{width:180px}
+.ps{background:var(--glass2);backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);border:1px solid var(--hair);border-radius:22px;left:8px;right:8px;bottom:calc(106px + var(--sab));box-shadow:0 18px 60px rgba(0,0,0,.6)}
+body.picking .ps{bottom:calc(8px + var(--sab))}
+@media(min-width:760px){.ps{left:auto;right:12px;bottom:calc(114px + var(--sab))}}
+.ps-h{border-bottom:0;padding:14px 12px 6px 18px}
+.ps-h b{font-size:18px}
+.ib0{border-radius:12px;border-color:var(--hair);background:rgba(255,255,255,.06)}
+.ps .btn,.modal .btn,.start .btn{border-radius:12px}
+.ps .stat,.ps .in,.ps .prof,.ps .verdict,.modal .in{border-radius:12px}
+.ps .list li.sw{border-radius:12px;border-top:0;margin-top:6px}
+.ps .sw-fg{border-radius:12px;background:rgba(255,255,255,.05)}
+.ps .site{border-top:0;background:rgba(255,255,255,.04);border-radius:12px;padding:10px;margin-top:6px}
+.dot{border-radius:9px}
+.big,.srch input,.res{border-radius:var(--rad)}
+.ib{border-radius:14px}
+.modal .glass,.modal .glass.bk{border-radius:22px;background:var(--glass2);border-color:var(--hair)}
+.toast{border-radius:14px;bottom:auto!important;top:calc(126px + var(--sat));text-align:center;max-width:min(92vw,420px);background:var(--glass2)!important;border-color:var(--hair)!important}
+.alert{border-radius:16px}
+.pk-bot .btn.p{border-radius:18px}
 </style>
 </head>
 <body>
@@ -358,35 +416,30 @@ body.picking .ps{bottom:var(--sab)}
  <canvas id="povGL"></canvas>
  <canvas id="povNet" class="pov-net"></canvas>
  <div class="pov-top">
-  <button class="pov-t glass bk" id="povInfo" aria-label="About this spot"><b class="h" id="povName">POV</b><small id="povSub"></small></button>
-  <button class="ib glass" id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+  <button class="pov-t" id="povInfo" aria-label="About this spot"><b class="h" id="povName">POV</b><small id="povSub"></small></button>
+  <button class="ic" id="dkView" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="dkViewL">Photo</span></button>
+  <button class="ic" id="dkAR" aria-pressed="false" aria-label="AR mode"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M3 8v8M21 8v8"/></svg><span>AR</span></button>
+  <button class="ic" id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Set</span></button>
  </div>
  <canvas class="pov-hdg" id="povHdg"></canvas>
  <div class="pov-cross"></div>
- <div class="pov-read glass mono" id="povRead"></div>
- <button class="pov-lase" id="povLase" aria-label="Lase: mark the spot under the crosshair"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="#f0612a" stroke="none"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg><span>LASE</span></button>
- <div class="pov-tap glass" id="povTap" hidden></div>
- <div class="pov-side" aria-label="Antenna height">
-  <button id="povUp" aria-label="Raise antenna">+</button>
-  <button class="hv mono" id="povH" aria-label="Antenna height presets"></button>
-  <button id="povDn" aria-label="Lower antenna">−</button>
- </div>
+ <div class="pov-read mono" id="povRead"></div>
+ <div class="pov-tap" id="povTap" hidden></div>
+ <div class="hs" aria-label="Antenna height"><button class="hs-v mono" id="povH" aria-label="Antenna height presets"></button><div class="hs-tr" id="hsTr" role="slider" aria-label="Drag to change antenna height"><i id="hsFill"></i><b id="hsTh"></b></div><span class="hs-l">Antenna</span></div>
+ <div hidden><div id="povLm"></div><div id="povChips"></div></div>
  <div class="pov-bot">
-  <div class="pov-lm mono" id="povLm"></div>
-  <div class="pov-chips" id="povChips"></div>
-  <nav class="dock glass" aria-label="Tools">
+  <nav class="dock" aria-label="Tools">
    <button id="dkMove"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Move</span></button>
    <button id="dkNet"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.3"/><circle cx="12" cy="6" r="2.3"/><circle cx="19" cy="16" r="2.3"/><path d="M6.3 16 10.8 8M13.3 8l4.6 6M7.3 18.2l9.4-1.8"/></svg><span>Network</span></button>
+   <button class="shutter" id="povLase" aria-label="Lase: range and mark the crosshair"><i></i></button>
    <button id="dkSpot"><svg viewBox="0 0 24 24"><path d="m3 20 6-11 4 6 3-4 5 9z"/><path d="M16 3v5M13.5 5.5h5"/></svg><span>Scout</span></button>
-   <button id="dkNodes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg><span>Nodes</span></button>
-   <button id="dkView"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="dkViewL">Photo</span></button>
-   <button id="dkAR" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M3 8v8M21 8v8"/></svg><span>AR</span></button>
+   <button id="dkNodes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Nodes</span></button>
   </nav>
  </div>
- <div class="pov-load" id="povLoad"><div class="h" style="font-size:18px" id="povMsg">Loading…</div><div class="bar"><i id="povBar"></i></div><small style="color:var(--mute)">Drag to look · pinch to zoom · tap anything</small></div>
+<div class="pov-load" id="povLoad"><div class="h" style="font-size:18px" id="povMsg">Loading…</div><div class="bar"><i id="povBar"></i></div><small style="color:var(--mute)">Drag to look · pinch to zoom · double-tap to go</small></div>
 </div>
 
-<section class="ps glass bk" id="ps" hidden aria-live="polite">
+<section class="ps" id="ps" hidden aria-live="polite">
  <div class="ps-h"><button class="ib0" id="psBack" aria-label="Back" hidden>‹</button><b class="h" id="psT"></b><button class="ib0" id="psX" aria-label="Close">✕</button></div>
  <div class="ps-b" id="psB"></div>
 </section>
@@ -742,15 +795,15 @@ const POV={on:false};let povR=null;
 const COL={good:'#ffffff',ok:'#bdbdbd',bad:'#6e6e6e'},GLY={good:'●',ok:'◐',bad:'○'};
 function loadThree(){return window.THREE?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
 function povProg(p,t){$('#povBar').style.width=Math.round(p*100)+'%';if(t)$('#povMsg').textContent=t}
-async function openPOV(o,h,look){
- if(POV.on||busy)return;POV.on=true;$('#pov').hidden=false;$('#povLoad').style.display='';$('#povTap').hidden=true;
+async function openPOV(o,h,look,quiet){
+ if(POV.on||busy)return;POV.on=true;$('#pov').hidden=false;$('#povLoad').style.display='';$('#povLoad').classList.toggle('quiet',!!quiet);const keepYaw=quiet?POV.yaw:0,keepPitch=quiet?POV.pitch:-.03;$('#povTap').hidden=true;
  $('#povName').textContent=o.tmp?(o.name==='Map point'?'Test site':o.name):o.name;$('#povSub').textContent='';$('#povLm').textContent='';$('#povChips').innerHTML='';povProg(0,'Loading terrain…');
  const R=Math.min(Math.max(S.radius,3000),20000),z=zFor(R),[s,w,n,e]=bboxAround(o.lat,o.lon,R),cl=Math.cos(rad(o.lat));
  // every network request fires at once: 3D engine, imagery, landmarks, terrain
  const pSky=loadSky(),pThree=loadThree().then(()=>true,()=>false),pImg=povImagery({s,w,n,e,R,cl}),pLm=fetchLandmarks(s,w,n,e).catch(()=>null);
  let er,warn;try{er=await ensure(s,w,n,e,z,p=>povProg(.02+p*.4));warn=elevOK(er)}catch(err){closePOV();if(!elevFail(err))toast('View area too large');return}
  if(!POV.on)return;
- Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl,look,tint:true,yaw:0,pitch:-.03,fov:60,beacons:[],lm:null,lmG:null,lmRects:[],photo:null,ar:false,spG:null,netG:null,mkG:null,marks:[],netSeg:[],covA:null});
+ Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl,look,tint:true,yaw:keepYaw,pitch:keepPitch,fov:60,quiet:!!quiet,beacons:[],lm:null,lmG:null,lmRects:[],photo:null,ar:false,spG:null,netG:null,mkG:null,marks:[],netSeg:[],covA:null});
  povProg(.42,'Shading terrain…');
  const T=1024,r=await run('shade',{T,s,w,n,e,z},POV.keys,p=>povProg(.42+p*.25));if(!POV.on)return;
  POV.p25=r.p25;POV.p50=r.p50;
@@ -765,11 +818,11 @@ async function openPOV(o,h,look){
  povProg(.93,'Building 3D view…');POV.skyImg=await pSky;
  if(!await pThree){toast('Could not load the 3D engine');closePOV();return}
  if(!POV.on)return;
- povScene();netTo3D();spots=[];povSub();$('#povLoad').style.display='none';if(warn)toast(warn,6000);
+ povScene();netTo3D();spots=[];povSub();$('#povLoad').style.display='none';if(!S.tipped){S.tipped=1;save();setTimeout(()=>toast('Drag to look · pinch to zoom · double-tap the ground to go there',6000),600)}if(warn)toast(warn,6000);
  $('#povLm').textContent='Finding landmarks…';
  pLm.then(list=>{if(!POV.on||POV.o!==o)return;if(list)povLandmarks(list);else $('#povLm').textContent='Landmarks unavailable right now'})}
-function povSub(){$('#povSub').textContent=`${fH(POV.h)} AGL · ${fH(POV.e0)} ground · ${fD(POV.R)} view`;$('#povH').textContent=fH(POV.h)}
-function closePOV(){arOff();POV.on=false;$('#pov').hidden=true;clearTimeout(POV.ht);
+function povSub(){if(typeof hsDraw==='function')hsDraw();$('#povSub').textContent=`${fH(POV.h)} AGL · ${fH(POV.e0)} ground · ${fD(POV.R)} view`;$('#povH').textContent=fH(POV.h)}
+function closePOV(keep){arOff();POV.on=false;if(!keep)$('#pov').hidden=true;clearTimeout(POV.ht);
  if(POV.scene){POV.scene.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material){if(c.material.map)c.material.map.dispose();c.material.dispose()}});POV.scene=null}POV.mesh=null}
 
 async function povImagery({s,w,n,e,R,cl}){
@@ -960,7 +1013,7 @@ function povScene(){
  sc.add(new T.HemisphereLight(0xd9dadc,0x1a1a1a,.62));const sa=rad(POV.sunAz),sun=new T.DirectionalLight(0xffd9c4,.7);sun.position.set(Math.sin(sa),.32,-Math.cos(sa));sc.add(sun);
  sc.add(POV.skyImg?povSky():povSkyProc());POV.fogG=povFogLayer();sc.add(POV.fogG);POV.fogOn=POV.e0>POV.p50;POV.fogG.visible=POV.fogOn;
  POV.bea=new T.Group();sc.add(POV.bea);POV.scene=sc;POV.cam=cam;povBeacons();
- const lk=POV.look?POV.beacons.find(b=>b.ref===POV.look):POV.beacons[0];if(lk)povLookAt(lk);
+ const lk=POV.look?POV.beacons.find(b=>b.ref===POV.look):POV.quiet?null:POV.beacons[0];if(lk)povLookAt(lk);
  POV.dirty=true;requestAnimationFrame(povLoop)}
 function povLos(t){const{o,h,z}=POV,D=dist(o,t),n=Math.max(60,Math.min(400,D/15|0)),L=lam(),k2=2*S.k*RE,hA=elev(o.lat,o.lon,z)+h,hB=elev(t.lat,t.lon,z)+t.h;let worst=Infinity;
  for(let i=1;i<n;i++){const f=i/n,d1=D*f,d2=D-d1,ter=elev(o.lat+(t.lat-o.lat)*f,o.lon+(t.lon-o.lon)*f,z)+d1*d2/k2+((d1>60&&d2>60)?S.canopy:0),r=(hA+(hB-hA)*f-ter)/Math.sqrt(L*d1*d2/D);if(r<worst)worst=r}
@@ -987,31 +1040,33 @@ function povBeacons(){
 function povLookAt(b){POV.yaw=rad(b.brg);POV.pitch=Math.max(-1.4,Math.min(1.4,b.pitch));POV.dirty=true}
 function povLoop(){if(!POV.on||!POV.scene)return;requestAnimationFrame(povLoop);
  if(POV.fogOn&&POV.fogG&&!matchMedia('(prefers-reduced-motion:reduce)').matches){POV.fogG.children.forEach((m,i)=>{m.material.map.offset.x+=(i?.00004:.00007);m.material.map.offset.y+=(i?-.00002:.00003)});POV.dirty=true}
- if(!POV.dirty||document.body.classList.contains('picking'))return;POV.dirty=false;if(POV.sky)POV.sky.position.y=POV.h;
+ if(!POV.dirty||document.body.classList.contains('picking'))return;POV.dirty=false;if(POV.sky)POV.sky.position.copy(POV.cam.position);
  const c=POV.cam;c.rotation.y=-POV.yaw;c.rotation.x=POV.pitch;c.fov=POV.fov;c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();c.updateMatrixWorld();povDeclutter();povR.render(POV.scene,c);povHud();drawNetOverlay()}
 function povHud(){
  const cv=$('#povHdg'),W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  const yaw=((POV.yaw*180/Math.PI)%360+360)%360,hf=2*Math.atan(Math.tan(rad(POV.fov/2))*innerWidth/innerHeight)*180/Math.PI,X=b=>W/2+(((b-yaw)%360+540)%360-180)/hf*W;
- g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,H-1,W,1);g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1;g.fillStyle='#f4f4f4';g.font='600 12px "Barlow Condensed",sans-serif';g.textAlign='center';
+ g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=4;g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1;g.fillStyle='#f4f4f4';g.font='600 12px "Barlow Condensed",sans-serif';g.textAlign='center';
  const stp=hf>60?5:hf>20?2:1,lab=hf>60?15:hf>20?10:5,CN={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW'};
  for(let b=Math.floor((yaw-hf/2)/stp)*stp;b<=yaw+hf/2;b+=stp){const bb=((b%360)+360)%360,x=X(bb),big=bb%lab===0;g.beginPath();g.moveTo(x,H);g.lineTo(x,H-(big?12:6));g.stroke();if(big)g.fillText(CN[bb]||String(bb),x,H-16)}
  {const x=X(POV.sunAz);if(x>-10&&x<W+10){g.save();g.fillStyle='#f0612a';g.beginPath();g.arc(x,7,4,0,7);g.fill();g.restore()}}
  for(const bc of POV.beacons){const x=X(bc.brg);if(x<-8||x>W+8)continue;g.beginPath();g.moveTo(x-6,1);g.lineTo(x+6,1);g.lineTo(x,10);g.closePath();g.strokeStyle='#fff';g.fillStyle='#fff';if(bc.st==='good')g.fill();else{if(bc.st==='bad')g.setLineDash([2,2]);g.stroke();g.setLineDash([])}}
  g.fillStyle='#f0612a';g.beginPath();g.moveTo(W/2-7,H);g.lineTo(W/2+7,H);g.lineTo(W/2,H-9);g.fill();
  povRange()}
+let lastTap={t:0,x:0,y:0};
 function povPick(x,y){
+ {const now=performance.now();if(now-lastTap.t<330&&Math.hypot(x-lastTap.x,y-lastTap.y)<34){lastTap.t=0;const g2=groundAt2D(x,y);if(g2){$('#povTap').hidden=true;glide(g2.lat,g2.lon)}return}lastTap={t:now,x,y}}
  {const L1=povLmAt(x,y);if(L1){const u=L1.sp.userData,box=$('#povTap'),G={peak:'Peak',town:'Town',tower:'Tower',lake:'Water',spot:'Better spot',site:'Network site',mark:'Range mark'}[u.k];
-  box.innerHTML=`<span><b>${esc(u.name)}</b><br><small style="color:var(--mute)">${G} · ${fD(u.d)} · ${Math.round(u.brg)}° · ${fH(u.gr)}</small></span><button class="btn sm" id="povAdd">Add node</button><button class="btn sm p" id="povGo">Stand here</button>${u.k==='mark'?'<button class="btn sm d" id="povClrM">Clear marks</button>':''}`;box.hidden=false;
+  box.innerHTML=`<span><b>${esc(u.name)}</b><br><small style="color:var(--mute)">${G} · ${fD(u.d)} · ${Math.round(u.brg)}° · ${fH(u.gr)}</small></span><button class="btn sm p" id="povGo">Go here</button><button class="btn sm" id="povAdd">Add node</button>${u.k==='mark'?'<button class="btn sm d" id="povClrM">Clear marks</button>':''}`;box.hidden=false;
   on2('#povClrM',()=>{POV.marks=[];drawMarks();box.hidden=true;toast('Marks cleared')});
   $('#povAdd').onclick=async()=>{const r=RADIOS[1],nd={id:'n'+Date.now(),tag:'R'+seq,name:u.name.slice(0,24),lat:u.lat,lon:u.lon,h:6,tx:r.tx,gain:r.gain,loss:r.loss,ground:null};seq++;nodes.push(nd);save();drawNodes();povBeacons();box.hidden=true;toast('Added '+nd.name);nd.ground=await groundAt(nd);save();render()};
-  $('#povGo').onclick=()=>{const t=tmpPoint({lat:u.lat,lon:u.lon},S.mast);t.name=u.name;standAt(t,S.mast)};return}}
+  $('#povGo').onclick=()=>{box.hidden=true;glide(u.lat,u.lon,u.name)};return}}
  const T=THREE,rc=new T.Raycaster();rc.setFromCamera(new T.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),POV.cam);const hit=rc.intersectObject(POV.mesh)[0],box=$('#povTap');
  if(!hit){box.hidden=true;return}
  const p=hit.point,lat=POV.o.lat+(-p.z)/111320,lon=POV.o.lon+p.x/(111320*POV.cl),d=Math.hypot(p.x,p.z),b=(Math.atan2(p.x,-p.z)*180/Math.PI+360)%360,c=sampleRay(POV.v,lat,lon),gr=elev(lat,lon,POV.z);
- box.innerHTML=`<span><b>${fD(d)} · ${Math.round(b)}°</b><br><small style="color:var(--mute)">${fH(gr)} ground · ${['Hidden from here','Grazing view','In view','Clear view'][c]}</small></span><button class="btn sm" id="povAdd">Add node</button><button class="btn sm p" id="povGo">Stand here</button>`;box.hidden=false;
+ box.innerHTML=`<span><b>${fR(d)} · ${Math.round(b)}° ${CMP(b)}</b><br><small style="color:var(--mute)">${fH(gr)} ground · ${['hidden from here','grazing view','in view','clear view'][c]}</small></span><button class="btn sm p" id="povGo">Go here</button><button class="btn sm" id="povAdd">Add node</button>`;box.hidden=false;
  $('#povAdd').onclick=async()=>{const r=RADIOS[1],nd={id:'n'+Date.now(),tag:'R'+seq,name:'Node '+seq,lat,lon,h:6,tx:r.tx,gain:r.gain,loss:r.loss,ground:null};seq++;nodes.push(nd);save();drawNodes();povBeacons();box.hidden=true;toast('Added '+nd.name);nd.ground=await groundAt(nd);save();render()};
- $('#povGo').onclick=()=>{const t=tmpPoint({lat,lon},S.mast);t.name='Test site';standAt(t,S.mast)}}
+ $('#povGo').onclick=()=>{box.hidden=true;glide(lat,lon)}}
 {
  const gl=$('#povGL'),ptrs=new Map();let pinch=null,drag=null;
  gl.addEventListener('pointerdown',e=>{try{gl.setPointerCapture(e.pointerId)}catch(err){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1031,7 +1086,7 @@ function povPick(x,y){
   $('#dkViewL').textContent={photo:'Photo',relief:'Relief',nv:'Night'}[nx];POV.dirty=true};
  $('#dkAR').onclick=()=>POV.ar?arOff():arOn();
  const setH=dh=>povSetH(POV.h+dh);
- $('#povUp').onclick=()=>setH(imp()?1.524:1);$('#povDn').onclick=()=>setH(imp()?-1.524:-1);
+ 
 }
 
 /* ================= POV-first shell ================= */
@@ -1060,9 +1115,9 @@ function hideStart(){Q('#start').hidden=true}
 function gps(cb){if(!navigator.geolocation){toast('Location isn’t available on this device');return}toast('Finding you…',10000);
  navigator.geolocation.getCurrentPosition(p=>{Q('#toast').classList.remove('on');cb({lat:p.coords.latitude,lon:p.coords.longitude})},()=>toast('Location is blocked. Allow it in your browser, or pick on the map.',5000),{enableHighAccuracy:true,timeout:12000})}
 let curSpot=null;
-function standAt(p,h){hideStart();hidePick();closePS();
- const o=p.id&&!p.tmp?p:tmpPoint(p,h),hh=h??o.h??S.mast;if(POV.on)closePOV();
- curSpot=o;S.last={lat:o.lat,lon:o.lon,name:o.name,h:hh};save();openPOV(o,hh,p.look);if(o.tmp&&!p.name)nameSpot(o)}
+function standAt(p,h,quiet){hideStart();hidePick();closePS();
+ const o=p.id&&!p.tmp?p:tmpPoint(p,h),hh=h??o.h??S.mast;if(POV.on)closePOV(quiet);
+ curSpot=o;S.last={lat:o.lat,lon:o.lon,name:o.name,h:hh};save();openPOV(o,hh,p.look,quiet);if(o.tmp&&!p.name)nameSpot(o)}
 async function nameSpot(o){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&lat=${o.lat}&lon=${o.lon}`),j=await r.json(),a=j.address||{};
  const t=a.hamlet||a.village||a.town||a.city||a.suburb||a.county;if(!t)return;o.name='Near '+t;if(S.last&&S.last.lat===o.lat){S.last.name=o.name;save()}if(curSpot===o)Q('#povName').textContent=o.name}catch(e){}}
 function showPick(){document.body.classList.add('picking');Q('#pick').hidden=false;Q('#pkBack').hidden=false;closePS();hideStart();drawNodes();drawNetMap();
@@ -1089,7 +1144,7 @@ wireSearch(Q('#stQ'),Q('#stRes'),p=>standAt(p));
 wireSearch(Q('#pkQ'),Q('#pkRes'),p=>map.setView([p.lat,p.lon],15));
 
 /* ----- height ----- */
-function povSetH(v){if(!POV.cam)return;POV.h=Math.max(0,Math.min(300,v));POV.cam.position.y=POV.h;if(S.last){S.last.h=POV.h;save()}povSub();POV.dirty=true;
+function povSetH(v){if(!POV.cam)return;POV.h=Math.max(0,Math.min(300,v));POV.cam.position.y=POV.h;hsDraw();if(S.last){S.last.h=POV.h;save()}povSub();POV.dirty=true;
  clearTimeout(POV.ht);POV.ht=setTimeout(()=>{if(POV.on){povTint();povBeacons()}},350)}
 Q('#povH').onclick=()=>{if(!POV.cam)return;setDock(null);
  openPS('Antenna height',()=>`<p class="note" style="margin-top:0;font-size:14px">How high is the antenna above the ground here?</p><div class="chipset">${[['Handheld',1.5],['Rooftop',7.6],['Mast',10],['Tall mast',18],['Tower',30],['Big tower',60]].map(([l,v])=>`<button class="btn${Math.abs(POV.h-v)<.3?' p':''}" data-h="${v}">${l} · ${fH(v)}</button>`).join('')}</div><p class="note">Or use + and − on the right edge.</p>`,
@@ -1211,6 +1266,24 @@ on2('#dkMove',()=>{showPick()});
 on2('#dkNet',()=>NET?showNet():openNet());
 on2('#dkSpot',openSpot);
 on2('#dkNodes',openNodes);
+/* ----- glide: fly to a point, then rebuild the view there without the full loading screen ----- */
+function groundAt2D(x,y){if(!POV.mesh)return null;const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),POV.cam);const hit=rc.intersectObject(POV.mesh)[0];
+ if(!hit)return null;const p=hit.point;return {lat:POV.o.lat-p.z/111320,lon:POV.o.lon+p.x/(111320*POV.cl)}}
+function glide(lat,lon,name){if(!POV.scene||POV.gliding)return;const{o,cl,e0}=POV,k2=2*S.k*RE,x=(lon-o.lon)*111320*cl,zz=-(lat-o.lat)*111320,d=Math.hypot(x,zz);
+ if(d<15)return;if(d>POV.R*.95){standAt({lat,lon,name},POV.h);return}
+ POV.gliding=true;const from=POV.cam.position.clone(),to=new THREE.Vector3(x,elev(lat,lon,POV.z)-e0-d*d/k2+POV.h,zz),y0=POV.yaw,ty=Math.atan2(x,-zz);let dy=ty-y0;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+ const p0=POV.pitch,lift=Math.min(d*.12,250),dur=Math.min(1800,700+d*.12),t0=performance.now(),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+ const step=now=>{const t=Math.min(1,(now-t0)/dur),e=ease(t),tq=ease(Math.min(1,t*2.2));POV.yaw=y0+dy*tq;POV.pitch=p0+(-.04-p0)*tq;
+  POV.cam.position.lerpVectors(from,to,e);POV.cam.position.y+=Math.sin(Math.PI*e)*lift;POV.dirty=true;
+  if(t<1&&POV.on)requestAnimationFrame(step);else{POV.gliding=false;if(POV.on)standAt({lat,lon,name},POV.h,true)}};
+ requestAnimationFrame(step)}
+/* ----- antenna height slider (log scale 1.5–60 m) ----- */
+const HMIN=1.5,HMAX=60,h2f=h=>Math.log(h/HMIN)/Math.log(HMAX/HMIN),f2h=f=>HMIN*Math.pow(HMAX/HMIN,f);
+function hsDraw(){const th=Q('#hsTh'),fl=Q('#hsFill');if(!th||!POV.cam)return;const f=Math.max(0,Math.min(1,h2f(Math.max(HMIN,POV.h))));th.style.bottom=`calc(${f} * (100% - 16px) + 8px)`;fl.style.height=`calc(${f} * (100% - 16px) + 8px)`}
+{const tr=Q('#hsTr');let on=false;const set=e=>{const r=tr.getBoundingClientRect(),f=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));let h=f2h(f);h=imp()?Math.round(h*3.28084)/3.28084:(h<10?Math.round(h*2)/2:Math.round(h));povSetH(h)};
+ tr.addEventListener('pointerdown',e=>{on=true;try{tr.setPointerCapture(e.pointerId)}catch(err){}set(e);e.preventDefault()});tr.addEventListener('pointermove',e=>{if(on)set(e)});
+ const end=()=>{on=false};tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',end)}
+
 /* ----- rangefinder: march the crosshair ray over the LiDAR terrain (with earth curve), then bisect ----- */
 const fR=d=>imp()?(d<400?Math.round(d*1.0936)+' yd':fD(d)):(d<1000?Math.round(d)+' m':fD(d));
 const CMP=b=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(b/22.5)%16];
