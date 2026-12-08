@@ -239,6 +239,81 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
 .pov-load .bar{width:240px}
 .pov-load small{font:500 11.5px "JetBrains Mono",monospace}
 @media (max-width:520px){.brand .pos{display:none}.seg button{letter-spacing:.04em;font-size:13px;padding:8px 2px}.brand{gap:9px}.brand b{font-size:22px}.brand .sub{letter-spacing:.06em;font-size:10px}.verdict b{font-size:26px}.list .btn.sm{padding:6px 7px}}
+
+/* ===== POV-first shell ===== */
+#map{z-index:0}
+body.picking #map{z-index:2600}
+body.picking .vig,body.picking .reticle,body.picking .ret-el{z-index:2601}
+.reticle,.ret-el{opacity:0}body.picking .reticle{opacity:.8}body.picking .ret-el{opacity:1}
+svg{stroke-linecap:round;stroke-linejoin:round}
+.start{position:fixed;inset:0;z-index:2800;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.55) 45%,rgba(0,0,0,.9)),var(--img) center 50%/cover;display:flex;align-items:flex-end;justify-content:center;padding:20px 16px calc(22px + var(--sab))}
+.start[hidden]{display:none}
+.st-in{width:min(460px,100%);display:flex;flex-direction:column;gap:10px}
+.st-h{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.st-h svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:1.3;flex:none}
+.st-h b{font-size:clamp(25px,6.6vw,32px);line-height:1.05;font-weight:700;letter-spacing:.08em}
+.big{display:flex;align-items:center;gap:14px;width:100%;min-height:70px;padding:12px 16px;text-align:left;background:rgba(0,0,0,.7);border:1px solid var(--line2);border-radius:3px;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.big svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.6;flex:none}
+.big b{display:block;font:600 20px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.big small{display:block;color:var(--mute);font-size:13.5px}
+.big.pri{background:#fff;color:#000;border-color:#fff}.big.pri svg{stroke:#000}.big.pri small{color:#444}
+.big[hidden]{display:none}
+.big.ghost{min-height:58px;background:rgba(0,0,0,.45)}
+.big:active{transform:scale(.99)}
+.srch{position:relative}
+.srch input{width:100%;min-height:58px;padding:0 14px 0 46px;background:rgba(0,0,0,.72);border:1px solid var(--line2);border-radius:3px;font:500 16px Inter,sans-serif;color:#fff;-webkit-appearance:none;appearance:none}
+.srch input:focus{outline:0;border-color:#fff}
+.srch>svg{position:absolute;left:15px;top:50%;margin-top:-10px;width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.6;pointer-events:none}
+.res{position:absolute;left:0;right:0;bottom:calc(100% + 6px);background:#000;border:1px solid var(--line2);border-radius:3px;max-height:46vh;overflow:auto;z-index:5}
+.res.dn{bottom:auto;top:calc(100% + 6px)}
+.res:empty{display:none}
+.res button{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;cursor:pointer;min-height:52px}
+.res button:hover{background:#111}
+.res b{display:block;font-weight:500}.res small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick{position:fixed;inset:0;z-index:2650;pointer-events:none}.pick[hidden]{display:none}
+.pk-top{position:absolute;top:calc(10px + var(--sat));left:10px;right:10px;display:flex;gap:6px;pointer-events:auto}
+.pk-top .srch{flex:1}.pk-top .srch input{min-height:46px}
+.ib[hidden]{display:none}
+.pk-tip{position:absolute;left:0;right:0;top:calc(66px + var(--sat));text-align:center;font-size:11.5px;color:#fff;text-shadow:0 1px 2px #000,0 0 6px #000;margin:0}
+.pk-bot{position:absolute;left:10px;right:10px;bottom:calc(18px + var(--sab));display:flex;gap:8px;pointer-events:auto;justify-content:center;align-items:stretch}
+.pk-bot .ib{height:58px;width:58px}
+.pk-bot .btn.p{flex:1;max-width:380px;min-height:58px;font-size:19px;letter-spacing:.16em}
+.pov{z-index:2500}
+.pov-t{text-align:left;cursor:pointer;min-width:0;color:inherit;font:inherit}
+.pov-net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.pov-side{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:3px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.pov-side button{width:54px;min-height:50px;border:0;background:transparent;font-size:24px;cursor:pointer;color:#fff}
+.pov-side .hv{font-size:12px;min-height:44px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 2px}
+.dock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:4px}
+.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;border:0;background:transparent;cursor:pointer;border-radius:2px;color:#fff;padding:4px 0}
+.dock button:hover{background:rgba(255,255,255,.07)}
+.dock button[aria-pressed=true]{background:#fff;color:#000}.dock button[aria-pressed=true] svg{stroke:#000}
+.dock svg{width:23px;height:23px;stroke:#fff;fill:none;stroke-width:1.6}
+.dock span{font:600 11.5px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.ps{position:fixed;z-index:2900;left:0;right:0;bottom:calc(84px + var(--sab));max-height:calc(100vh - 170px - var(--sab) - var(--sat));display:flex;flex-direction:column;animation:psUp .2s ease;border-radius:3px 3px 0 0}
+body.picking .ps{bottom:var(--sab)}
+.ps[hidden]{display:none}
+@keyframes psUp{from{transform:translateY(24px);opacity:0}}
+@media(min-width:760px){.ps{left:auto;right:12px;bottom:calc(92px + var(--sab));width:430px;max-height:calc(100vh - 190px)}}
+.ps-h{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.ps-h b{flex:1;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib0{width:44px;height:44px;border:1px solid var(--line2);background:transparent;border-radius:2px;cursor:pointer;font-size:18px;color:#fff;flex:none}
+.ib0[hidden]{display:none}
+.ps-b{overflow:auto;padding:12px 16px 18px;-webkit-overflow-scrolling:touch}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.lv-good{border-color:#3ee08f}.lv-good b{color:#3ee08f}
+.lv-ok{border-color:#f5d547}.lv-ok b{color:#f5d547}
+.lv-bad{border-color:#ff4d5e;border-style:dashed}.lv-bad b{color:#ff4d5e}
+.lk-good{color:#3ee08f}.lk-ok{color:#f5d547}.lk-bad{color:#ff4d5e}
+.lkey{display:flex;gap:14px;flex-wrap:wrap;font:500 11.5px "JetBrains Mono",monospace;color:var(--mute);margin:8px 0}
+.lkey i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:3px}
+.site{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.site .t{flex:1;min-width:0}.site .t b{display:block;font-weight:500}.site .t small{color:var(--mute);font:500 11.5px "JetBrains Mono",monospace}
+.site .dot{background:transparent;color:#fff;border:1px solid #fff}
+.site .dot.seed{background:var(--ember);color:#000;border-color:var(--ember)}
+.big-stat{font:700 38px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
+@media(max-width:380px){.dock span{font-size:10.5px;letter-spacing:.02em}.pov-side button{width:48px}}
+.modal{z-index:3100}
 </style>
 </head>
 <body>
@@ -246,38 +321,64 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
 <div id="map" aria-label="Map"></div>
 <div class="vig"></div><div class="reticle"></div><div class="ret-el mono" id="retEl"></div>
 
-<header class="top">
- <div class="brand glass bk"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 9v15M9 24h8M13 9l-4 15M13 9l4 15"/><circle cx="13" cy="7" r="1.8" fill="#f0612a" stroke="none"/><path d="M8.5 3.5a6.5 6.5 0 0 0 0 7M17.5 3.5a6.5 6.5 0 0 1 0 7M5.5 1a10.5 10.5 0 0 0 0 12M20.5 1a10.5 10.5 0 0 1 0 12"/></svg><span class="nm"><b class="h">MAST</b><span class="sub">Mesh Antenna Siting Tool</span></span><span class="pos"><b id="posLL"></b><span class="mono" id="posZ"></span></span></div>
- <button class="ib glass" id="bLoc" aria-label="Go to my location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
- <button class="ib glass" id="bLay" aria-label="Map layers"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5zM2 13l10 5 10-5M2 17.5l10 5 10-5"/></svg></button>
- <button class="ib glass" id="bSet" aria-label="Radio settings"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
-</header>
-
-<nav class="tools glass seg" aria-label="Tool">
- <button data-m="add" aria-pressed="true">NODES</button>
- <button data-m="link" aria-pressed="false">LINK</button>
- <button data-m="view" aria-pressed="false">COVERAGE</button>
- <button data-m="scout" aria-pressed="false">SCOUT</button>
-</nav>
-<div class="hint glass" id="hint"></div>
-
-<section class="sheet glass bk" id="sheet">
- <div class="grab" id="grab"><span class="h" id="pTitle">Nodes</span><span class="cnt" id="pCnt"></span></div>
- <div id="panel"></div>
+<section class="start" id="start" hidden aria-label="Choose where to stand">
+ <div class="st-in">
+  <div class="st-h"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 9v15M9 24h8M13 9l-4 15M13 9l4 15"/><circle cx="13" cy="7" r="1.8" fill="#f0612a" stroke="none"/><path d="M8.5 3.5a6.5 6.5 0 0 0 0 7M17.5 3.5a6.5 6.5 0 0 1 0 7M5.5 1a10.5 10.5 0 0 0 0 12M20.5 1a10.5 10.5 0 0 1 0 12"/></svg><b class="h">Where do you<br>want to stand?</b></div>
+  <button class="big pri" id="stGPS"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8.5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg><span><b>My location</b><small>Stand where you are right now</small></span></button>
+  <button class="big" id="stPick"><svg viewBox="0 0 24 24"><path d="M9 3 3 5.5v15.5l6-2.5 6 2.5 6-2.5V3l-6 2.5z"/><path d="M9 3v15.5M15 5.5V21"/></svg><span><b>Pick on the map</b><small>Move the map under the crosshair</small></span></button>
+  <div class="srch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="stQ" type="search" placeholder="Search a peak, town or address" autocomplete="off" enterkeyhint="search"><div class="res" id="stRes"></div></div>
+  <button class="big ghost" id="stLast" hidden><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span><b>Back to last spot</b><small></small></span></button>
+ </div>
 </section>
 
-<div class="modal" id="mLay"><div class="glass bk">
- <div class="mh"><span class="h">Layers</span><button class="btn sm" data-close>Done</button></div>
- <span class="lbl">Basemap</span>
- <div class="row seg" id="baseSeg">
-  <button class="btn sm" data-b="sat">Satellite</button><button class="btn sm" data-b="topo">Topo</button>
+<div class="pick" id="pick" hidden>
+ <div class="pk-top">
+  <button class="ib glass" id="pkBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+  <div class="srch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="pkQ" type="search" placeholder="Search a place" autocomplete="off" enterkeyhint="search"><div class="res dn" id="pkRes"></div></div>
+  <button class="ib glass" id="pkLayer" aria-label="Switch map style"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5zM2 13l10 5 10-5M2 17.5l10 5 10-5"/></svg></button>
  </div>
- <label class="chk"><input type="checkbox" id="cShade" checked> LiDAR hillshade (USGS 3DEP)</label>
- <span class="lbl">Hillshade strength <span class="rv" id="vShade"></span></span>
- <input type="range" id="rShade" min="0.15" max="1" step="0.05" value="0.6">
- <label class="chk"><input type="checkbox" id="cCov" checked> Coverage overlay</label>
- <p class="note">Hillshade is rendered live from the USGS 3DEP elevation service, which is 1 m LiDAR wherever it has been flown (all of CT), so ridgelines, cuts and berms show up sharply.</p>
-</div></div>
+ <p class="pk-tip mono">Drag the map. Tap to aim the crosshair.</p>
+ <div class="pk-bot">
+  <button class="ib glass" id="pkGPS" aria-label="Go to my location"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button class="btn p" id="pkGo">Stand here</button>
+ </div>
+</div>
+
+<div class="pov" id="pov" hidden>
+ <canvas id="povGL"></canvas>
+ <canvas id="povNet" class="pov-net"></canvas>
+ <div class="pov-top">
+  <button class="pov-t glass bk" id="povInfo" aria-label="About this spot"><b class="h" id="povName">POV</b><small id="povSub"></small></button>
+  <button class="ib glass" id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+ </div>
+ <canvas class="pov-hdg" id="povHdg"></canvas>
+ <div class="pov-cross"></div>
+ <div class="pov-read glass mono" id="povRead"></div>
+ <div class="pov-tap glass" id="povTap" hidden></div>
+ <div class="pov-side" aria-label="Antenna height">
+  <button id="povUp" aria-label="Raise antenna">+</button>
+  <button class="hv mono" id="povH" aria-label="Antenna height presets"></button>
+  <button id="povDn" aria-label="Lower antenna">−</button>
+ </div>
+ <div class="pov-bot">
+  <div class="pov-lm mono" id="povLm"></div>
+  <div class="pov-chips" id="povChips"></div>
+  <nav class="dock glass" aria-label="Tools">
+   <button id="dkMove"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Move</span></button>
+   <button id="dkNet"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.3"/><circle cx="12" cy="6" r="2.3"/><circle cx="19" cy="16" r="2.3"/><path d="M6.3 16 10.8 8M13.3 8l4.6 6M7.3 18.2l9.4-1.8"/></svg><span>Network</span></button>
+   <button id="dkSpot"><svg viewBox="0 0 24 24"><path d="m3 20 6-11 4 6 3-4 5 9z"/><path d="M16 3v5M13.5 5.5h5"/></svg><span>Scout</span></button>
+   <button id="dkNodes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg><span>Nodes</span></button>
+   <button id="dkView"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="dkViewL">Photo</span></button>
+   <button id="dkAR" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M3 8v8M21 8v8"/></svg><span>AR</span></button>
+  </nav>
+ </div>
+ <div class="pov-load" id="povLoad"><div class="h" style="font-size:18px" id="povMsg">Loading…</div><div class="bar"><i id="povBar"></i></div><small style="color:var(--mute)">Drag to look · pinch to zoom · tap anything</small></div>
+</div>
+
+<section class="ps glass bk" id="ps" hidden aria-live="polite">
+ <div class="ps-h"><button class="ib0" id="psBack" aria-label="Back" hidden>‹</button><b class="h" id="psT"></b><button class="ib0" id="psX" aria-label="Close">✕</button></div>
+ <div class="ps-b" id="psB"></div>
+</section>
 
 <div class="modal" id="mSet"><div class="glass bk">
  <div class="mh"><span class="h">Radio &amp; terrain</span><button class="btn sm" data-close>Done</button></div>
@@ -299,29 +400,6 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
   <button class="btn sm d" id="bClr">Clear all</button>
  </div>
 </div></div>
-
-<div class="pov" id="pov" hidden>
- <canvas id="povGL"></canvas>
- <div class="pov-top">
-  <button class="ib glass" id="povX" aria-label="Close POV"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="pov-t glass bk"><b class="h" id="povName">POV</b><small id="povSub"></small></div>
- </div>
- <canvas class="pov-hdg" id="povHdg"></canvas>
- <div class="pov-cross"></div>
- <div class="pov-read glass mono" id="povRead"></div>
- <div class="pov-tap glass" id="povTap" hidden></div>
- <div class="pov-bot">
-  <div class="pov-lm mono" id="povLm"></div>
-  <div class="pov-chips" id="povChips"></div>
-  <div class="pov-ctl">
-   <div class="pov-hgt glass"><button class="btn sm" id="povDn" aria-label="Lower">−</button><span class="mono" id="povH"></span><button class="btn sm" id="povUp" aria-label="Raise">+</button></div>
-   <button class="btn sm" id="povMode">View: Photo</button>
-   <button class="btn sm" id="povAR" aria-pressed="false">AR</button>
-  </div>
- </div>
- <div class="pov-load" id="povLoad"><div class="h" style="font-size:18px" id="povMsg">Loading…</div><div class="bar"><i id="povBar"></i></div><small style="color:var(--mute)">Drag to look · pinch to zoom · tap ground for range</small></div>
-</div>
-
 <div class="toast glass" id="toast"></div>
 <div class="alert" id="alert" role="alert" hidden><b class="h">Elevation warning</b><p id="alertT"></p><button class="btn sm" id="alertX">Got it</button></div>
 
@@ -366,7 +444,7 @@ const sleep=()=>new Promise(r=>setTimeout(r,0));
 function showAlert(m){$('#alertT').textContent=m;$('#alert').hidden=false}
 function toastUndo(m,fn){const t=$('#toast');t.innerHTML='';t.append(m);const b=document.createElement('button');b.className='btn sm';b.textContent='Undo';b.onclick=()=>{t.classList.remove('on');fn()};t.append(b);t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),6000)}
 let tT;function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms)}
-function hint(m){$('#hint').textContent=m||''}
+function hint(m){return;$('#hint').textContent=m||''}
 
 /* ================= elevation: terrain tiles ================= */
 const lon2x=(lon,z)=>(lon+180)/360*256*2**z;
@@ -441,6 +519,35 @@ function jobScout(d,prog){
   for(let j=0;j<m.length;j++)if(m[j]){tot++;if(!have[j])nw++}
   p.area=tot*G.cellA;p.newA=nw*G.cellA;prog(.1+.9*(i+1)/picks.length)}
  return {res:{picks,haveA:haveA*G.cellA,n:pk.length}}}
+function jobNet(d,prog){
+ const{n,s,e,w,R,z,G,seed,mast,tgt,K,maxL,lam}=d,GN=72,el=new Float32Array(GN*GN);
+ for(let y=0;y<GN;y++)for(let x=0;x<GN;x++)el[y*GN+x]=elev(n-(y+.5)/GN*(n-s),w+(x+.5)/GN*(e-w),z);
+ const pk=[];
+ for(let y=0;y<GN;y++)for(let x=0;x<GN;x++){const v=el[y*GN+x];let isMax=true,sum=0,c2=0;
+  for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const yy=y+dy,xx=x+dx;if(yy<0||xx<0||yy>=GN||xx>=GN)continue;const u=el[yy*GN+xx];sum+=u;c2++;if(Math.abs(dx)<=2&&Math.abs(dy)<=2&&u>v)isMax=false}
+  if(isMax)pk.push({lat:n-(y+.5)/GN*(n-s),lon:w+(x+.5)/GN*(e-w),el:v,prom:v-sum/c2})}
+ pk.sort((a,b)=>(b.el+3*b.prom)-(a.el+3*a.prom));
+ const picks=[];for(const p of pk){if(dist(p,seed)<500)continue;if(picks.every(q=>dist(p,q)>700))picks.push(p);if(picks.length>=28)break}
+ const step=Math.max(25,R/220),k2=2*S.k*RE;
+ const q=(a,ha,b,hb)=>{const D=dist(a,b),nn=Math.max(40,Math.min(300,D/20|0)),A0=elev(a.lat,a.lon,z)+ha,B0=elev(b.lat,b.lon,z)+hb;let wr=Infinity;
+  for(let i=1;i<nn;i++){const f=i/nn,d1=D*f,d2=D-d1,t=elev(a.lat+(b.lat-a.lat)*f,a.lon+(b.lon-a.lon)*f,z)+d1*d2/k2+((d1>60&&d2>60)?S.canopy:0),r=(A0+(B0-A0)*f-t)/Math.sqrt(lam*d1*d2/D);if(r<wr)wr=r}
+  return wr};
+ const cov=mask(rays(seed,seed.h,R,360,step,z,tgt),G);let covN=0;for(let j=0;j<cov.length;j++){if(cov[j]){cov[j]=1;covN++}}prog(.08);
+ const cm=picks.map((p,i)=>{const m=mask(rays(p,mast,R,360,step,z,tgt),G);prog(.08+.62*(i+1)/picks.length);return m});
+ const sites=[{lat:seed.lat,lon:seed.lon,el:elev(seed.lat,seed.lon,z),h:seed.h,gain:covN*G.cellA,seed:1}],used=new Set();
+ for(let k=0;k<K;k++){let best=-1,bg=0;
+  for(let i=0;i<picks.length;i++){if(used.has(i))continue;const p=picks[i];let ok=false;
+   for(const c of sites){if(dist(c,p)<=maxL&&q(c,c.h,p,mast)>=0){ok=true;break}}
+   if(!ok)continue;let g=0;const m=cm[i];for(let j=0;j<m.length;j++)if(m[j]&&!cov[j])g++;
+   if(g>bg){bg=g;best=i}}
+  if(best<0||bg<covN*.03)break;
+  used.add(best);const m=cm[best];for(let j=0;j<m.length;j++)if(m[j])cov[j]=1;covN+=bg;
+  sites.push({lat:picks[best].lat,lon:picks[best].lon,el:picks[best].el,h:mast,gain:bg*G.cellA});prog(.7+.15*(k+1)/K)}
+ const links=[];
+ for(let a=0;a<sites.length;a++)for(let b=a+1;b<sites.length;b++){const D=dist(sites[a],sites[b]);if(D>maxL)continue;
+  const r=q(sites[a],sites[a].h,sites[b],sites[b].h);links.push({a,b,r,D,c:r>=.6?'good':r>=0?'ok':'bad'})}
+ prog(1);
+ return {res:{sites,links,total:covN*G.cellA,n:pk.length}}}
 function jobShade(d,prog){
  const{T,s,w,n,e,z}=d,E=new Float32Array(T*T);
  for(let y=0;y<T;y++){const la=n-(y+.5)/T*(n-s);for(let x=0;x<T;x++)E[y*T+x]=elev(la,w+(x+.5)/T*(e-w),z);if(y%128===127)prog(y/T*.6)}
@@ -454,7 +561,7 @@ function jobShade(d,prog){
   const gv=255*(.45+.65*sd);shd[i*4]=shd[i*4+1]=shd[i*4+2]=gv;shd[i*4+3]=255}
   if(y%256===255)prog(.6+.4*y/T)}
  return {res:{rel,shd,p25:sm[sm.length*.25|0],p50:sm[sm.length*.5|0]},tx:[rel.buffer,shd.buffer]}}
-const JOBS={vis:jobVis,scout:jobScout,shade:jobShade};
+const JOBS={vis:jobVis,scout:jobScout,shade:jobShade,net:jobNet};
 const WSRC=()=>`const RE=${RE};let S={k:1.333,canopy:0};const tiles=new Map();
 const rad=${rad};const lon2x=${lon2x};const lat2y=${lat2y};
 ${px}
@@ -467,7 +574,8 @@ ${mask}
 ${jobVis}
 ${jobScout}
 ${jobShade}
-const JOBS={vis:jobVis,scout:jobScout,shade:jobShade};
+${jobNet}
+const JOBS={vis:jobVis,scout:jobScout,shade:jobShade,net:jobNet};
 onmessage=ev=>{const m=ev.data;try{if(m.tiles)for(const k in m.tiles)tiles.set(k,m.tiles[k]);if(m.S)S=m.S;
  let last=0;const r=JOBS[m.job](m.data,p=>{const t=Date.now();if(t-last>80){last=t;postMessage({id:m.id,prog:p})}});postMessage({id:m.id,result:r.res},r.tx||[])}
  catch(err){postMessage({id:m.id,error:String(err&&err.message||err)})}}`;
@@ -480,7 +588,7 @@ function getWorker(){if(WK!==null)return WK;
 async function run(job,data,keys,prog){
  const w=getWorker();
  if(w){try{const tl={};for(const k of keys||[]){const t=tiles.get(k);if(!wkSent.has(k)&&t&&t.length&&!t.bad){tl[k]=t;wkSent.add(k)}}
-   return await new Promise((res,rej)=>{const id=++wkId;wkCb.set(id,{res,rej,prog});w.postMessage({id,job,data,tiles:tl,S:{k:S.k,canopy:S.canopy}})})}
+   return await new Promise((res,rej)=>{const id=++wkId;wkCb.set(id,{res,rej,prog});w.postMessage({id,job,data,tiles:tl,S:{k:S.k,canopy:S.canopy,freq:S.freq}})})}
   catch(e){if(e.message!=='WORKER')throw e}}
  await sleep();return JOBS[job](data,prog||(()=>{})).res}
 
@@ -530,151 +638,19 @@ function applyLayers(){if(base)map.removeLayer(base);base=bases[S.base]||bases.s
  const sp=map.getPane('shade');sp.style.mixBlendMode=S.base==='dark'?'screen':'multiply';sp.style.opacity=S.base==='dark'?S.shadeOp*.5:S.shadeOp;
  if(S.shade)shade.addTo(map);else map.removeLayer(shade);
  map.getPane('cov').style.display=S.cov?'':'none';
- document.querySelectorAll('#baseSeg button').forEach(b=>b.classList.toggle('p',b.dataset.b===S.base));$('#vShade').textContent=Math.round(S.shadeOp*100)+'%'}
+ document.querySelectorAll('#baseSeg button').forEach(b=>b.classList.toggle('p',b.dataset.b===S.base))}
 applyLayers();
 let elT=0;async function elUnder(){const c=map.getCenter(),id=++elT,z=Math.min(15,Math.max(10,map.getZoom()));if(map.getZoom()<9){$('#retEl').textContent='';return}
  try{const r=await ensure(c.lat-1e-4,c.lng-1e-4,c.lat+1e-4,c.lng+1e-4,z);if(id!==elT)return;if(r.bad){$('#retEl').textContent='';return}$('#retEl').textContent=fH(elev(c.lat,c.lng,z))+' MSL'}catch(e){}}
 map.on('moveend',elUnder);
-const posUp=()=>{const c=map.getCenter();$('#posLL').textContent=Math.abs(c.lat).toFixed(4)+(c.lat>=0?'N ':'S ')+Math.abs(c.lng).toFixed(4)+(c.lng>=0?'E':'W');$('#posZ').textContent='Z'+map.getZoom()+' · '+S.preset};
+const posUp=()=>{};
 map.on('move',posUp);
 map.on('moveend',()=>{S.view={c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()};save()});
 
 const nodeLayer=L.layerGroup().addTo(map),linkLayer=L.layerGroup().addTo(map),candLayer=L.layerGroup().addTo(map);
 let covOverlay=null,covRing=null,tmpMk=null;
-function drawNodes(){nodeLayer.clearLayers();
- for(const nd of nodes){const cls=linkA&&linkA.id===nd.id?' a':linkB&&linkB.id===nd.id?' b':'';
-  const m=L.marker([nd.lat,nd.lon],{draggable:mode==='add'&&!nd.locked,icon:L.divIcon({className:'',html:`<div class="mk${cls}${nd.locked?' lk':''}">${esc(nd.tag)}<span class="mk-l">${esc(nd.name)}</span></div>`,iconSize:[0,0]})});
-  m.on('click',ev=>{L.DomEvent.stopPropagation(ev);onNode(nd)});
-  m.on('dragend',async()=>{const p=m.getLatLng();nd.lat=p.lat;nd.lon=p.lng;nd.ground=await groundAt(nd);save();render()});
-  m.addTo(nodeLayer)}}
 async function groundAt(p){try{const z=await usgsSamples([[p.lat,p.lon]]);if(isFinite(z[0]))return z[0]}catch(e){}
  try{await ensure(p.lat-.001,p.lon-.001,p.lat+.001,p.lon+.001,15);return elev(p.lat,p.lon,15)}catch(e){return null}}
-
-/* ================= interactions ================= */
-map.on('click',e=>{if(busy)return;const p={lat:e.latlng.lat,lon:e.latlng.lng};
- if(mode==='add')addNode(p);else if(mode==='link')onLinkPoint(tmpPoint(p));else if(mode==='view')runView(tmpPoint(p,S.mast),true)});
-function tmpPoint(p,h){return {id:'tmp',tag:'•',name:'Map point',lat:p.lat,lon:p.lon,h:h??S.rxH,tx:22,gain:S.rxG,loss:0,tmp:1}}
-function onNode(nd){if(busy)return;if(mode==='add'){selId=nd.id;render();openSheet()}else if(mode==='link')onLinkPoint(nd);else if(mode==='view')runView(nd)}
-
-async function addNode(p){const r=RADIOS[1];const nd={id:'n'+Date.now(),tag:'R'+seq,name:'Node '+seq,lat:p.lat,lon:p.lon,h:6,tx:r.tx,gain:r.gain,loss:r.loss,ground:null};
- seq++;nodes.push(nd);selId=nd.id;save();render();openSheet();nd.ground=await groundAt(nd);save();if(mode==='add')render()}
-
-function showTmp(p){if(tmpMk){map.removeLayer(tmpMk);tmpMk=null}if(p&&p.tmp)tmpMk=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="mk tmp">H<span class="mk-l">Handheld</span></div>',iconSize:[0,0]})}).addTo(map)}
-async function onLinkPoint(p){
- if(!linkA||linkB){linkA=p;linkB=null;lastLink=null;linkLayer.clearLayers();showTmp(p.tmp?p:null);drawNodes();hint('Now tap the other end — a node or any spot for a handheld');render();return}
- if(p.id===linkA.id&&!p.tmp)return;
- linkB=p;if(p.tmp)showTmp(p);drawNodes();hint('');busy=true;render();
- try{const P=await profile(linkA,linkB);lastLink={A:linkA,B:linkB,P,R:analyze(linkA,linkB,P)};drawLink()}catch(e){if(!elevFail(e))showAlert('Couldn’t get elevation for this path. USGS LiDAR and the terrain tiles both failed. Check your signal and try again.')}
- busy=false;render();openSheet()}
-function drawLink(){linkLayer.clearLayers();if(!lastLink)return;const{A,B,R,P}=lastLink,sty={good:[3.5,null,1],ok:[3,'10 6',1],bad:[2,'2 7',.8]}[R.v];
- L.polyline([[A.lat,A.lon],[B.lat,B.lon]],{color:'#000',weight:sty[0]+4,opacity:.6}).addTo(linkLayer);
- L.polyline([[A.lat,A.lon],[B.lat,B.lon]],{color:'#fff',weight:sty[0],dashArray:sty[1],opacity:sty[2]}).addTo(linkLayer);
- if(R.wi>0&&R.worst<.6){const t=P.d[R.wi]/P.D;L.marker([A.lat+(B.lat-A.lat)*t,A.lon+(B.lon-A.lon)*t],{icon:L.divIcon({className:'',html:'<div class="obs"></div>',iconSize:[0,0]})}).addTo(linkLayer)}}
-
-/* coverage */
-async function runView(o,isTmp){
- if(isTmp)showTmp({...o,tmp:1});else showTmp(null);
- busy=true;lastView={o,state:'load',p:0};render();openSheet();
- const R=S.radius,z=zFor(R),[s,w,n,e]=bboxAround(o.lat,o.lon,R);let er,warn;
- try{er=await ensure(s,w,n,e,z,p=>{lastView.p=p*.7;setBar(lastView.p)});warn=elevOK(er)}
- catch(err){busy=false;lastView=null;if(!elevFail(err))toast('Radius too large for this zoom');render();return}
- const W=520,H=520,G=grid(s,w,n,e,W,H);
- let r;try{r=await run('vis',{o:{lat:o.lat,lon:o.lon},h:o.h,R,N:1440,step:Math.max(10,R/500),z,tgt:S.tgtH,G},er.keys,p=>setBar(.7+p*.3))}
- catch(err){busy=false;lastView=null;toast('Coverage calculation failed');render();return}
- const m=r.m,v=r.v;
- const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),img=g.createImageData(W,H);
- const AL=[0,70,125,185];let cnt=[0,0,0,0];
- for(let i=0;i<m.length;i++){const c=m[i];cnt[c]++;if(c){img.data[i*4]=img.data[i*4+1]=img.data[i*4+2]=255;img.data[i*4+3]=AL[c]}}
- g.putImageData(img,0,0);
- if(covOverlay)map.removeLayer(covOverlay);if(covRing)map.removeLayer(covRing);
- covOverlay=L.imageOverlay(cv.toDataURL(),[[s,w],[n,e]],{pane:'cov',opacity:.75}).addTo(map);
- covRing=L.circle([o.lat,o.lon],{radius:R,color:'#fff',weight:1.5,fill:false,dashArray:'4 6',pane:'cov'}).addTo(map);
- const inCircle=Math.PI*R*R/G.cellA;
- lastView={o,state:'done',hz:v.hz,ground:v.ground,area:(cnt[1]+cnt[2]+cnt[3])*G.cellA,strong:cnt[3]*G.cellA,pct:(cnt[1]+cnt[2]+cnt[3])/inCircle*100,R,warn};
- busy=false;render()}
-function clearView(){if(covOverlay)map.removeLayer(covOverlay);if(covRing)map.removeLayer(covRing);covOverlay=covRing=null;lastView=null;showTmp(null);render()}
-function setBar(p){const b=$('#pbar');if(b)b.style.width=Math.round(p*100)+'%'}
-
-/* scout */
-async function runScout(){
- const c=map.getCenter(),bd=map.getBounds();let half=Math.min(dist({lat:c.lat,lon:bd.getWest()},{lat:c.lat,lon:bd.getEast()})/2,dist({lat:bd.getSouth(),lon:c.lng},{lat:bd.getNorth(),lon:c.lng})/2,12000);
- half=Math.max(half,1500);const R=S.radius,z=zFor(R+half);
- const [s,w,n,e]=bboxAround(c.lat,c.lng,half),[S2,W2,N2,E2]=bboxAround(c.lat,c.lng,half+R);
- busy=true;cands=[];candLayer.clearLayers();lastScout={state:'load',p:0};render();openSheet();let er,warn;
- try{er=await ensure(S2,W2,N2,E2,z,p=>setBar(p*.35));warn=elevOK(er)}
- catch(err){busy=false;lastScout=null;if(!elevFail(err))toast('Zoom in a bit or shrink the radius');render();return}
- const G=grid(S2,W2,N2,E2,200,200);
- let r;try{r=await run('scout',{n,s,e,w,R,z,G,c:{lat:c.lat,lon:c.lng},half,mast:S.mast,tgt:S.tgtH,nodes:nodes.map(nd=>({lat:nd.lat,lon:nd.lon,h:nd.h}))},er.keys,p=>{lastScout.p=.35+.65*p;setBar(lastScout.p)})}
- catch(err){busy=false;lastScout=null;toast('Scout calculation failed');render();return}
- const picks=r.picks,key=nodes.length?'newA':'area';picks.sort((a,b)=>b[key]-a[key]);cands=picks.slice(0,8);
- cands.forEach((p,i)=>L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:`<div class="cand${i===0?' top':''}"><span>${i+1}</span></div>`,iconSize:[0,0]})}).on('click',ev=>{L.DomEvent.stopPropagation(ev);focusCand(i)}).addTo(candLayer));
- lastScout={state:'done',key,haveA:r.haveA,n:r.n,warn};busy=false;render()}
-let lastScout=null;
-function focusCand(i){const p=cands[i];map.setView([p.lat,p.lon],Math.max(map.getZoom(),14));document.querySelectorAll('#cl li').forEach((li,j)=>li.classList.toggle('sel',j===i))}
-
-/* ================= panel rendering ================= */
-const TITLES={add:'Nodes',link:'Link check',view:'Coverage',scout:'Repeater scout'};
-const HINTS={add:'Tap map to drop a node · drag to move',link:'Tap node A, then node B (or any spot for a handheld)',view:'Tap a node, or any spot to test a site',scout:'Frame the area you want covered, then scan'};
-function setMode(m){mode=m;document.querySelectorAll('.tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
- if(m!=='link'){linkA=linkB=null;linkLayer.clearLayers();lastLink=null}if(m!=='view')clearView();if(m!=='scout'){candLayer.clearLayers();cands=[];lastScout=null}
- showTmp(null);hint(HINTS[m]);drawNodes();render()}
-document.querySelectorAll('.tools button').forEach(b=>b.onclick=()=>{if(!busy)setMode(b.dataset.m)});
-const sheet=$('#sheet');function openSheet(){sheet.classList.remove('min')}
-$('#grab').onclick=()=>sheet.classList.toggle('min');
-
-function render(){
- $('#pTitle').textContent=TITLES[mode];
- $('#pCnt').textContent=mode==='add'?nodes.length+' placed':S.preset+' · '+S.freq+' MHz';
- $('#panel').innerHTML=({add:pAdd,link:pLink,view:pView,scout:pScout})[mode]();
- bind();if(mode==='link'&&lastLink)requestAnimationFrame(drawProfile);if(mode==='view'&&lastView&&lastView.hz)requestAnimationFrame(drawHorizon)}
-
-function radioOpts(nd){return RADIOS.map((r,i)=>`<option value="${i}" ${r.tx===nd.tx&&r.gain===nd.gain?'selected':''}>${r.n}</option>`).join('')+`<option value="c" ${RADIOS.some(r=>r.tx===nd.tx&&r.gain===nd.gain)?'':'selected'}>Custom</option>`}
-function pAdd(){
- if(!nodes.length)return `<p class="note" style="font-size:14px">Drop your existing nodes and any sites you're considering. Heights are antenna height above ground. Elevation is pulled from USGS 3DEP LiDAR.</p><div class="row" style="margin-top:12px"><button class="btn" id="bDemo">Load a sample plan</button></div>`;
- const nd=nodes.find(x=>x.id===selId);
- let h='';
- if(nd)h+=`${nd.locked?'<p class="note" style="margin-top:4px">Locked: can’t be moved, edited or deleted. Swipe right in the list or tap Unlock.</p>':''}<fieldset ${nd.locked?'disabled':''} style="border:0;margin:0;padding:0;min-width:0"><div class="g2"><div><span class="lbl">Name</span><input class="in" id="eName" value="${esc(nd.name)}"></div>
-  <div><span class="lbl">Antenna height (${imp()?'ft':'m'} AGL)</span><input class="in" id="eH" type="number" step="1" inputmode="decimal" value="${hOut(nd.h)}"></div></div>
-  <span class="lbl">Radio</span><select class="in" id="eR">${radioOpts(nd)}</select>
-  </fieldset><div class="g3" style="margin-top:10px"><div class="stat"><span>Ground</span><b>${nd.ground==null?'…':fH(nd.ground)}</b></div><div class="stat"><span>Antenna MSL</span><b>${nd.ground==null?'…':fH(nd.ground+nd.h)}</b></div><div class="stat"><span>EIRP</span><b>${(nd.tx+nd.gain-nd.loss).toFixed(1)} dBm</b></div></div>
-  <div class="row" style="margin-top:10px"><button class="btn sm" id="eView">Coverage</button><button class="btn sm p" id="ePov">POV</button><button class="btn sm" id="eCopy">Copy coords</button><button class="btn sm" id="eLock">${nd.locked?'Unlock':'Lock'}</button>${nd.locked?'':'<button class="btn sm d" id="eDel">Delete</button>'}</div>`;
- h+=`<ul class="list">${nodes.map(x=>`<li data-id="${x.id}" class="sw${x.id===selId?' sel':''}"><div class="sw-bg" aria-hidden="true"><span class="l">${x.locked?'UNLOCK':'LOCK'}</span><span class="r">DELETE</span></div><div class="sw-fg"><span class="dot${x.locked?' lk':''}">${esc(x.tag)}</span><span class="t"><b>${esc(x.name)}${x.locked?'<span class="lk-tag">LOCKED</span>':''}</b><small>${fH(x.h)} AGL · ${x.ground==null?'—':fH(x.ground+x.h)+' MSL'} · ${(x.tx+x.gain-x.loss).toFixed(0)} dBm EIRP</small></span></div></li>`).join('')}</ul><p class="sw-help">← swipe to delete · swipe to lock →</p>`;
- return h}
-function pLink(){
- if(busy)return `<p class="note" style="font-size:14px">Pulling LiDAR elevation along the path…</p><div class="bar"><i style="width:60%"></i></div>`;
- if(!lastLink)return `<p class="note" style="font-size:14px">${linkA?'A: <b>'+esc(linkA.name)+'</b> — now tap the other end.':'Tap the first node. Tap any spot on the map instead to test a handheld at '+fH(S.rxH)+'.'}</p>`;
- const{A,B,R,P}=lastLink,vt={good:['● SOLID','Clear line of sight with room to spare'],ok:['◐ MARGINAL',R.blocked?'Obstructed — relying on diffraction':'Fresnel zone partly blocked'],bad:['○ NO LINK',R.blocked?'Terrain or canopy blocks the path':'Not enough signal margin']}[R.v];
- return `<div class="verdict v-${R.v}"><b>${vt[0]}</b><small>${esc(A.name)} → ${esc(B.name)}<br>${vt[1]}</small></div>
- <div class="g3"><div class="stat"><span>Distance</span><b>${fD(R.D)}</b></div><div class="stat"><span>Margin</span><b>${R.margin.toFixed(1)} dB</b></div><div class="stat"><span>Fresnel clear</span><b>${R.worst===Infinity?'—':R.worst<0?'Blocked':Math.round(R.worst*100)+'%'}</b></div>
- <div class="stat"><span>Path loss</span><b>${R.fs.toFixed(1)} dB</b></div><div class="stat"><span>Obstruction</span><b>${R.diff.toFixed(1)} dB</b></div><div class="stat"><span>Bearing</span><b>${Math.round(R.brg)}°</b></div></div>
- <div class="prof"><canvas id="pc"></canvas></div>
- <div class="legend"><span><i style="background:#555"></i>LiDAR ground</span><span><i style="background:repeating-linear-gradient(-45deg,#999 0 2px,#000 2px 4px)"></i>Canopy</span><span><i style="height:2px;background:#fff;vertical-align:3px"></i>Line of sight</span><span><i style="height:0;border-top:1px dashed #fff;vertical-align:3px"></i>60% Fresnel</span></div>
- <div class="g2" style="margin-top:10px"><div class="stat"><span>RX at B (from A)</span><b>${R.ab.toFixed(1)} dBm</b></div><div class="stat"><span>RX at A (from B)</span><b>${R.ba.toFixed(1)} dBm</b></div></div>
- <p class="note">Sensitivity ${R.sn.toFixed(1)} dBm for ${S.preset}. Elevation: ${P.src==='3dep'?'USGS 3DEP LiDAR':'terrain tiles'}, ${P.z.length} samples. Earth curve k=${S.k}. Canopy ${fH(S.canopy)}. Aim for 60%+ Fresnel clearance and 10 dB+ margin; diffraction is a single knife-edge estimate.</p>
- <div class="row" style="margin-top:10px"><button class="btn sm p" id="lPovA">POV from ${esc(A.tmp?'handheld':A.tag)}</button><button class="btn sm" id="lPovB">POV from ${esc(B.tmp?'handheld':B.tag)}</button><button class="btn sm" id="lSwap">Swap ends</button><button class="btn sm" id="lNew">New link</button></div>`}
-function pView(){
- const sl=`<span class="lbl">Radius <span class="rv">${fD(S.radius)}</span></span><input type="range" id="vR" min="2000" max="30000" step="1000" value="${S.radius}">
- <div class="g2"><div><span class="lbl">Test-site height (${imp()?'ft':'m'})</span><input class="in" id="vM" type="number" step="1" value="${hOut(S.mast)}"></div><div><span class="lbl">Receiver height (${imp()?'ft':'m'})</span><input class="in" id="vT" type="number" step="0.5" value="${hOut(S.tgtH)}"></div></div>`;
- if(lastView&&lastView.state==='load')return `<p class="note" style="font-size:14px">Loading terrain and tracing 1,440 radials…</p><div class="bar"><i id="pbar" style="width:${lastView.p*100}%"></i></div>`;
- if(lastView&&lastView.state==='done'){const o=lastView.o;return `<div class="verdict v-mono"><b>${fA(lastView.area)}</b><small>${esc(o.name)} at ${fH(o.h)} AGL sees ${lastView.pct.toFixed(0)}% of a ${fD(lastView.R)} radius</small></div>
-  <div class="g3"><div class="stat"><span>Ground</span><b>${fH(lastView.ground)}</b></div><div class="stat"><span>Solid LOS</span><b>${fA(lastView.strong)}</b></div><div class="stat"><span>Receiver</span><b>${fH(S.tgtH)}</b></div></div>
-  <span class="lbl">360° horizon from this site</span><div class="prof" style="height:120px;margin-top:0"><canvas id="hzc"></canvas></div><p class="note" id="hzn" style="margin-top:0"></p>
-  <div class="legend"><span><i style="background:rgba(255,255,255,.75)"></i>Clear by 10 m+</span><span><i style="background:rgba(255,255,255,.5)"></i>3–10 m</span><span><i style="background:rgba(255,255,255,.28)"></i>Grazing</span></div>
-  ${sl}<div class="row" style="margin-top:10px"><button class="btn sm p" id="vPov">POV</button><button class="btn sm" id="vRe">Re-run</button>${o.tmp?'<button class="btn sm" id="vAdd">Add as node</button>':''}<button class="btn sm" id="vClr">Clear</button></div>
-  <p class="note">Line of sight only, using terrain tiles (~10–15 m) plus your canopy setting. Shaded areas are where a ${fH(S.tgtH)} receiver can see the antenna; beyond the ridge shadows you'll only get diffraction and bounce.${lastView.warn?'<br><b style="color:var(--ember)">'+esc(lastView.warn)+'</b>':''}</p>`}
- return `<p class="note" style="font-size:14px">Tap one of your nodes for its coverage, or tap any hilltop to test it as a site at the height below.</p>${sl}`}
-function pScout(){
- const sl=`<div class="g2"><div><span class="lbl">Mast height (${imp()?'ft':'m'})</span><input class="in" id="sM" type="number" step="1" value="${hOut(S.mast)}"></div><div><span class="lbl">Receiver height (${imp()?'ft':'m'})</span><input class="in" id="vT" type="number" step="0.5" value="${hOut(S.tgtH)}"></div></div>
- <span class="lbl">Coverage radius per site <span class="rv">${fD(S.radius)}</span></span><input type="range" id="vR" min="2000" max="25000" step="1000" value="${S.radius}">`;
- if(lastScout&&lastScout.state==='load')return `<p class="note" style="font-size:14px">Finding high ground and scoring each site's view…</p><div class="bar"><i id="pbar" style="width:${lastScout.p*100}%"></i></div>`;
- if(lastScout&&lastScout.state==='done'){const by=lastScout.key==='newA';
-  return `<p class="note" style="font-size:14px;margin-top:0">${by?`Ranked by <b>new</b> ground each site covers beyond your ${nodes.length} node${nodes.length>1?'s':''} (they cover ${fA(lastScout.haveA)} now).`:'Ranked by total area each site can see.'} Checked ${lastScout.n} high points.</p>
-  <ul class="list" id="cl">${cands.map((p,i)=>`<li data-i="${i}"><span class="dot${i?' hol':' em'}">${i+1}</span><span class="t"><b>${by?'+'+fA(p.newA):fA(p.area)}</b><small>${fH(p.el)} ground · sees ${fA(p.area)} · ${fD(dist(p,{lat:map.getCenter().lat,lon:map.getCenter().lng}))} from center</small></span><button class="btn sm" data-v="${i}">Map</button><button class="btn sm" data-p="${i}">POV</button><button class="btn sm" data-a="${i}">Add</button></li>`).join('')}</ul>
-  ${sl}<div class="row" style="margin-top:10px"><button class="btn p" id="sGo">Scan again</button></div>
-  ${lastScout.warn?'<p class="note"><b style="color:var(--ember)">'+esc(lastScout.warn)+'</b></p>':''}<p class="note">Scores are terrain line of sight at ${fH(S.mast)} with your canopy setting. Before you fall in love with a spot: who owns it, can you get power or sun there, and is there an existing tower, water tank or fire tower nearby to ask about.</p>`}
- return `<p class="note" style="font-size:14px">Scout looks for high points with real prominence inside the current map view, runs a viewshed from each at your mast height, and ranks them. With nodes placed, it ranks by the coverage gaps each site fills.</p>${sl}<div class="row" style="margin-top:12px"><button class="btn p" id="sGo">Scan this view</button></div>`}
-
-/* profile chart */
 function drawProfile(){
  const cv=$('#pc');if(!cv||!lastLink)return;const{R}=lastLink,rows=R.rows,dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
  cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
@@ -693,8 +669,6 @@ function drawProfile(){
  g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(R.hA));g.lineTo(X(R.D),Y(R.hB));g.stroke();
  g.fillStyle='#fff';[[0,R.hA,rows[0].g],[R.D,R.hB,rows[rows.length-1].g]].forEach(([d,h,gr2])=>{g.fillRect(X(d)-1,Y(h),2,Y(gr2)-Y(h));g.beginPath();g.arc(X(d),Y(h),3.5,0,7);g.fill()});
  if(R.wi>0&&R.worst<.6){const r=rows[R.wi];g.strokeStyle='#fff';g.lineWidth=1.5;g.fillStyle='#000';g.beginPath();g.arc(X(r.d),Y(r.top),5,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(X(r.d)-3,Y(r.top)-3);g.lineTo(X(r.d)+3,Y(r.top)+3);g.moveTo(X(r.d)+3,Y(r.top)-3);g.lineTo(X(r.d)-3,Y(r.top)+3);g.stroke()}}
-addEventListener('resize',()=>{if(mode==='link')drawProfile();if(mode==='view')drawHorizon()});
-/* 360° skyline: elevation angle of the terrain horizon around the site; node bearings marked */
 function drawHorizon(){
  const cv=$('#hzc');if(!cv||!lastView||!lastView.hz)return;const hz=lastView.hz,N=hz.length,o=lastView.o,dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
  cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
@@ -712,47 +686,6 @@ function drawHorizon(){
  const cl=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'],cp=b=>cl[Math.round(b/22.5)%16];
  const op=hz.filter(a=>a<=0).length/N*100;
  $('#hzn').textContent=`Open below the horizon ${op.toFixed(0)}% of the way around. Lowest ${cp(best/N*360)} (${hz[best].toFixed(1)}°), highest ${cp(worst/N*360)} (+${hz[worst].toFixed(1)}°).`}
-
-/* ================= panel bindings ================= */
-function bind(){
- const on=(id,ev,fn)=>{const el=$(id);if(el)el[ev]=fn};
- on('#bDemo','onclick',demo);
- document.querySelectorAll('#panel .list li[data-id]').forEach(li=>{swipeRow(li);li.onclick=()=>{if(li.dataset.sw){delete li.dataset.sw;return}selId=li.dataset.id;const nd=nodes.find(x=>x.id===selId);map.panTo([nd.lat,nd.lon]);render()}});
- const nd=nodes.find(x=>x.id===selId);
- if(nd&&mode==='add'){
-  on('#eName','onchange',e=>{nd.name=e.target.value.trim()||nd.tag;save();drawNodes();render()});
-  on('#eH','onchange',e=>{const v=parseFloat(e.target.value);if(v>=0){nd.h=hIn(v);save();render()}});
-  on('#eR','onchange',e=>{const r=RADIOS[+e.target.value];if(r){nd.tx=r.tx;nd.gain=r.gain;nd.loss=r.loss;save();render()}});
-  on('#eDel','onclick',()=>delNode(nd));
-  on('#eLock','onclick',()=>lockNode(nd));
-  on('#eView','onclick',()=>{setMode('view');runView(nd)});
-  on('#eCopy','onclick',()=>{navigator.clipboard.writeText(nd.lat.toFixed(6)+', '+nd.lon.toFixed(6)).then(()=>toast('Copied'),()=>toast(nd.lat.toFixed(6)+', '+nd.lon.toFixed(6),6000))})}
- on('#lSwap','onclick',async()=>{if(!lastLink)return;const a=lastLink.A;linkA=lastLink.B;linkB=null;await onLinkPoint(a)});
- on('#lNew','onclick',()=>{linkA=linkB=null;lastLink=null;linkLayer.clearLayers();showTmp(null);drawNodes();hint(HINTS.link);render()});
- on('#vR','oninput',e=>{S.radius=+e.target.value;const rv=e.target.previousElementSibling.querySelector('.rv');if(rv)rv.textContent=fD(S.radius)});
- on('#vR','onchange',()=>save());
- on('#vM','onchange',e=>{const v=parseFloat(e.target.value);if(v>=0){S.mast=hIn(v);save()}});
- on('#sM','onchange',e=>{const v=parseFloat(e.target.value);if(v>=0){S.mast=hIn(v);save()}});
- on('#vT','onchange',e=>{const v=parseFloat(e.target.value);if(v>=0){S.tgtH=hIn(v);save()}});
- on('#vRe','onclick',()=>{const o=lastView.o;if(o.tmp)o.h=S.mast;runView(o,!!o.tmp)});
- on('#vClr','onclick',clearView);
- on('#vAdd','onclick',async()=>{const o=lastView.o;const r=RADIOS[1];const n2={id:'n'+Date.now(),tag:'R'+seq,name:'Site '+seq,lat:o.lat,lon:o.lon,h:o.h,tx:r.tx,gain:r.gain,loss:r.loss,ground:lastView.ground};seq++;nodes.push(n2);save();showTmp(null);drawNodes();toast('Added '+n2.name)});
- on('#sGo','onclick',runScout);
- on('#ePov','onclick',()=>nd&&openPOV(nd,nd.h));
- on('#lPovA','onclick',()=>lastLink&&openPOV(lastLink.A,lastLink.A.h,lastLink.B));
- on('#lPovB','onclick',()=>lastLink&&openPOV(lastLink.B,lastLink.B.h,lastLink.A));
- on('#vPov','onclick',()=>lastView&&openPOV(lastView.o,lastView.o.h));
- document.querySelectorAll('#cl [data-p]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const i=+b.dataset.p,t=tmpPoint(cands[i],S.mast);t.name='Scout site '+(i+1);openPOV(t,S.mast)});
- document.querySelectorAll('#cl li').forEach(li=>li.onclick=()=>focusCand(+li.dataset.i));
- document.querySelectorAll('#cl [data-v]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const p=cands[+b.dataset.v];setMode('view');runView(tmpPoint(p,S.mast),true)});
- document.querySelectorAll('#cl [data-a]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const i=+b.dataset.a,p=cands[i],r=RADIOS[1];
-  nodes.push({id:'n'+Date.now(),tag:'R'+seq,name:'Scout site '+(i+1),lat:p.lat,lon:p.lon,h:S.mast,tx:r.tx,gain:r.gain,loss:r.loss,ground:p.el});seq++;save();drawNodes();b.disabled=true;b.textContent='Added'})}
-
-function demo(){const r=RADIOS[1],c=map.getCenter();
- const pts=[[.012,-.03,'Home base',8],[-.02,.028,'Ridge site',6],[.03,.035,'Town relay',10]];
- pts.forEach(([a,b,nm,h])=>{nodes.push({id:'n'+Date.now()+nm,tag:'R'+seq,name:nm,lat:c.lat+a,lon:c.lng+b,h,tx:r.tx,gain:r.gain,loss:r.loss,ground:null});seq++});
- save();drawNodes();render();nodes.forEach(async nd=>{if(nd.ground==null){nd.ground=await groundAt(nd);save();if(mode==='add')render()}});toast('Sample nodes placed — drag them where yours really are')}
-
 /* ================= swipe: left delete, right lock ================= */
 function delNode(nd){if(nd.locked){toast('Locked. Swipe right to unlock first.');return}
  const i=nodes.indexOf(nd);nodes.splice(i,1);if(selId===nd.id)selId=null;save();drawNodes();render();
@@ -771,15 +704,10 @@ function swipeRow(li){
   else{if(dx<=-TH&&nd.locked)toast('Locked. Swipe right to unlock first.');fg.style.transform='translateX(0)';setTimeout(()=>delete li.dataset.dir,220)}};
  fg.addEventListener('pointerup',end);fg.addEventListener('pointercancel',end)}
 
+const mods={set:$('#mSet')};
 /* ================= modals & settings ================= */
-const mods={lay:$('#mLay'),set:$('#mSet')};
-$('#bLay').onclick=()=>mods.lay.classList.add('on');
-$('#bSet').onclick=()=>{fillSet();mods.set.classList.add('on')};
+$('#bSet').onclick=()=>{closePS();fillSet();mods.set.classList.add('on')};
 document.querySelectorAll('.modal').forEach(m=>{m.onclick=e=>{if(e.target===m||e.target.hasAttribute('data-close')){m.classList.remove('on');render()}}});
-document.querySelectorAll('#baseSeg button').forEach(b=>b.onclick=()=>{S.base=b.dataset.b;applyLayers();save()});
-$('#cShade').checked=S.shade;$('#cShade').onchange=e=>{S.shade=e.target.checked;applyLayers();save()};
-$('#rShade').value=S.shadeOp;$('#rShade').oninput=e=>{S.shadeOp=+e.target.value;applyLayers();save()};
-$('#cCov').checked=S.cov;$('#cCov').onchange=e=>{S.cov=e.target.checked;applyLayers();save()};
 $('#sPre').innerHTML=Object.keys(PRESETS).map(k=>`<option>${k}</option>`).join('');
 function fillSet(){$('#sReg').value=['906.875','869.525','923.875'].includes(String(S.freq))?String(S.freq):'906.875';$('#sPre').value=S.preset;$('#sUnit').value=S.units;
  $('#sRx').value=hOut(S.rxH);$('#sCan').value=S.canopy;$('#vCan').textContent=fH(S.canopy);
@@ -795,9 +723,8 @@ $('#bExpK').onclick=()=>dl('mast-nodes.kml','application/vnd.google-earth.kml+xm
 $('#fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.nodes))throw 0;
  nodes=j.nodes.filter(n=>isFinite(n.lat)&&isFinite(n.lon)).map(n=>({id:String(n.id||'n'+Math.random()),tag:String(n.tag||'R'),name:String(n.name||'Node'),lat:+n.lat,lon:+n.lon,h:+n.h||6,tx:+n.tx||22,gain:+n.gain||0,loss:+n.loss||0,ground:n.ground==null?null:+n.ground,locked:!!n.locked}));
  seq=nodes.length+1;save();drawNodes();render();if(nodes[0])map.fitBounds(nodes.map(n=>[n.lat,n.lon]),{padding:[60,60],maxZoom:14});toast('Imported '+nodes.length+' nodes')}catch(err){toast('That file isn’t a MAST plan')}e.target.value=''};
-$('#bClr').onclick=()=>{if($('#bClr').dataset.c){nodes=nodes.filter(n=>n.locked);seq=1;selId=null;save();drawNodes();clearView();$('#bClr').textContent='Clear all';delete $('#bClr').dataset.c;mods.set.classList.remove('on');render()}else{$('#bClr').dataset.c=1;$('#bClr').textContent='Tap again to clear'}};
+$('#bClr').onclick=()=>{if($('#bClr').dataset.c){nodes=nodes.filter(n=>n.locked);seq=1;selId=null;save();drawNodes();$('#bClr').textContent='Clear all';delete $('#bClr').dataset.c;mods.set.classList.remove('on');render()}else{$('#bClr').dataset.c=1;$('#bClr').textContent='Tap again to clear'}};
 $('#alertX').onclick=()=>{$('#alert').hidden=true};
-$('#bLoc').onclick=()=>{if(!navigator.geolocation)return toast('Location not available');navigator.geolocation.getCurrentPosition(p=>map.setView([p.coords.latitude,p.coords.longitude],14),()=>toast('Location blocked — allow it in your browser'),{enableHighAccuracy:true,timeout:10000})};
 
 /* ================= POV: first-person 3D view ================= */
 const POV={on:false};let povR=null;
@@ -812,7 +739,7 @@ async function openPOV(o,h,look){
  const pSky=loadSky(),pThree=loadThree().then(()=>true,()=>false),pImg=povImagery({s,w,n,e,R,cl}),pLm=fetchLandmarks(s,w,n,e).catch(()=>null);
  let er,warn;try{er=await ensure(s,w,n,e,z,p=>povProg(.02+p*.4));warn=elevOK(er)}catch(err){closePOV();if(!elevFail(err))toast('View area too large');return}
  if(!POV.on)return;
- Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl,look,tint:true,yaw:0,pitch:-.03,fov:60,beacons:[],lm:null,lmG:null,lmRects:[],photo:null,ar:false});
+ Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl,look,tint:true,yaw:0,pitch:-.03,fov:60,beacons:[],lm:null,lmG:null,lmRects:[],photo:null,ar:false,spG:null,netG:null,netSeg:[],covA:null});
  povProg(.42,'Shading terrain…');
  const T=1024,r=await run('shade',{T,s,w,n,e,z},POV.keys,p=>povProg(.42+p*.25));if(!POV.on)return;
  POV.p25=r.p25;POV.p50=r.p50;
@@ -820,14 +747,14 @@ async function openPOV(o,h,look){
  cv.getContext('2d').putImageData(new ImageData(r.rel,T,T),0,0);sh.getContext('2d').putImageData(new ImageData(r.shd,T,T),0,0);
  POV.base=cv;POV.texCv=document.createElement('canvas');POV.texCv.width=POV.texCv.height=T;POV.tex=null;
  povProg(.68,'Tracing line of sight…');await povTint();if(!POV.on)return;
- POV.relief=cv;POV.mode='photo';$('#pov').classList.remove('nv');$('#povMode').textContent='View: Photo';
+ POV.relief=cv;POV.mode='photo';$('#pov').classList.remove('nv');$('#dkViewL').textContent='Photo';
  povProg(.84,'Draping imagery…');const im=await pImg;if(!POV.on)return;
  if(im){const ig=im.getContext('2d'),gd=ig.getImageData(0,0,T,T),q=gd.data;for(let i=0;i<q.length;i+=4){const l=Math.max(0,Math.min(255,((q[i]*.3+q[i+1]*.59+q[i+2]*.11-128)*1.2+128)*.78));q[i]=q[i+1]=q[i+2]=l}
   ig.putImageData(gd,0,0);ig.globalCompositeOperation='multiply';ig.globalAlpha=.5;ig.drawImage(sh,0,0);ig.globalCompositeOperation='source-over';ig.globalAlpha=1;POV.base=im;povCompose()}
  povProg(.93,'Building 3D view…');POV.skyImg=await pSky;
  if(!await pThree){toast('Could not load the 3D engine');closePOV();return}
  if(!POV.on)return;
- povScene();povSub();$('#povLoad').style.display='none';if(warn)toast(warn,6000);
+ povScene();netTo3D();spots=[];povSub();$('#povLoad').style.display='none';if(warn)toast(warn,6000);
  $('#povLm').textContent='Finding landmarks…';
  pLm.then(list=>{if(!POV.on||POV.o!==o)return;if(list)povLandmarks(list);else $('#povLm').textContent='Landmarks unavailable right now'})}
 function povSub(){$('#povSub').textContent=`${fH(POV.h)} AGL · ${fH(POV.e0)} ground · ${fD(POV.R)} view`;$('#povH').textContent=fH(POV.h)}
@@ -883,6 +810,7 @@ function lmGlyph(g,k,x,y){g.save();g.fillStyle=g.strokeStyle='#fff';g.lineWidth=
  if(k==='peak'){g.moveTo(x-8,y+7);g.lineTo(x,y-8);g.lineTo(x+8,y+7);g.closePath();g.fill()}
  else if(k==='town'){g.rect(x-5.5,y-5.5,11,11);g.fill()}
  else if(k==='tower'){g.moveTo(x-6,y+9);g.lineTo(x,y-7);g.lineTo(x+6,y+9);g.moveTo(x-3.4,y+2);g.lineTo(x+3.4,y+2);g.stroke();g.fillStyle='#f0612a';g.beginPath();g.arc(x,y-8,3,0,7);g.fill()}
+ else if(k==='spot'||k==='site'){g.beginPath();g.moveTo(x,y-9);g.lineTo(x+8,y);g.lineTo(x,y+9);g.lineTo(x-8,y);g.closePath();if(k==='spot'){g.fillStyle='#f0612a';g.fill()}else g.stroke()}
  else{for(const dy of [-3,4]){g.moveTo(x-9,y+dy);g.quadraticCurveTo(x-4.5,y+dy-5,x,y+dy);g.quadraticCurveTo(x+4.5,y+dy+5,x+9,y+dy)}g.stroke()}
  g.restore()}
 function lmTex(k,name,sub){
@@ -913,7 +841,7 @@ function povLandmarks(list){
   const lt=lmTex(c.k,c.name,sub),sp=new T.Sprite(new T.SpriteMaterial({map:lt.t,depthTest:false,sizeAttenuation:false,fog:false,transparent:true}));
   sp.center.set(.5,0);sp.scale.set(.075*lt.a,.075,1);sp.position.set(dx,y,-dn);sp.renderOrder=8;
   sp.userData={pr:c.score,k:c.k,name:c.name,d:c.d,lat:c.lat,lon:c.lon,gr:c.gr,brg:bearing(o,c)};g.add(sp);items.push(sp)}
- POV.lmG=g;POV.lm=items;POV.scene.add(g);POV.dirty=true;
+ POV.lmG=g;POV.lm=items.concat(POV.spG?POV.spG.children:[],POV.netG?POV.netG.children:[]);POV.scene.add(g);POV.dirty=true;
  const parts=[['peak','peaks'],['town','towns'],['tower','towers'],['lake','lakes']].filter(([k])=>cnt[k]).map(([k,w])=>cnt[k]+' '+w);
  $('#povLm').textContent=parts.length?'In view: '+parts.join(' · '):'No named landmarks in view'}
 function povDeclutter(){
@@ -926,14 +854,14 @@ function povDeclutter(){
 let arH=null,arA=null;
 async function arOn(){
  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){toast('Motion access was denied');return}}}catch(e){toast('Motion sensors not available');return}
- let got=false;POV.ar=true;$('#povAR').setAttribute('aria-pressed','true');
+ let got=false;POV.ar=true;$('#dkAR').setAttribute('aria-pressed','true');
  arH=e=>{let hd=null;if(e.webkitCompassHeading!=null)hd=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)hd=360-e.alpha;if(hd==null||e.beta==null)return;got=true;
   const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;hd=(hd+so+360)%360;
   const ty=rad(hd);let d=ty-POV.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));POV.yaw+=d*.25;
   const tp=Math.max(-1.4,Math.min(1.4,rad(e.beta-90)));POV.pitch+=(tp-POV.pitch)*.25;POV.dirty=true};
  addEventListener('deviceorientationabsolute',arH);addEventListener('deviceorientation',arH);
  toast('AR on: hold your phone up and turn');setTimeout(()=>{if(POV.ar&&!got){arOff();toast('No compass found on this device')}},2000)}
-function arOff(){if(arH){removeEventListener('deviceorientationabsolute',arH);removeEventListener('deviceorientation',arH);arH=null}POV.ar=false;const b=$('#povAR');if(b)b.setAttribute('aria-pressed','false')}
+function arOff(){if(arH){removeEventListener('deviceorientationabsolute',arH);removeEventListener('deviceorientation',arH);arH=null}POV.ar=false;const b=$('#dkAR');if(b)b.setAttribute('aria-pressed','false')}
 function povLmAt(x,y){return (POV.lmRects||[]).find(r=>x>=r.l&&x<=r.r&&y>=r.t-6&&y<=r.b+6)}
 
 function sunsetAz(lat){const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),dec=-23.44*Math.cos(2*Math.PI/365*(doy+10));
@@ -994,7 +922,7 @@ function povFogLayer(){
  return grp}
 async function povTint(){
  const{o,h,R,z,s,w,n,e}=POV,M=512,r=await run('vis',{o:{lat:o.lat,lon:o.lon},h,R,N:1440,step:Math.max(10,R/500),z,tgt:S.tgtH,G:grid(s,w,n,e,M,M)},POV.keys);
- if(!POV.on)return;POV.v=r.v;const m=r.m,ov=document.createElement('canvas');ov.width=ov.height=M;
+ if(!POV.on)return;POV.v=r.v;{let c=0;for(const x of r.m)if(x)c++;POV.covA=c*grid(s,w,n,e,M,M).cellA}const m=r.m,ov=document.createElement('canvas');ov.width=ov.height=M;
  const og=ov.getContext('2d'),im=og.createImageData(M,M),pal=[[0,0,0,120],[255,255,255,35],[255,255,255,60],[255,255,255,90]];
  for(let i=0;i<m.length;i++){const p=pal[m[i]];im.data[i*4]=p[0];im.data[i*4+1]=p[1];im.data[i*4+2]=p[2];im.data[i*4+3]=p[3]}
  og.putImageData(im,0,0);POV.ov=ov;povCompose()}
@@ -1042,13 +970,13 @@ function povBeacons(){
   sp.center.set(.5,-.15);sp.scale.set(.045*lb.a,.045,1);sp.position.set(dx,top,-dn);sp.renderOrder=10;POV.bea.add(sp);
   POV.beacons.push({ref:nd,d,brg:bearing(o,nd),pitch:Math.atan2(top-h,d),q,st})}
  POV.beacons.sort((a,b)=>a.d-b.d);
- $('#povChips').innerHTML=POV.beacons.map((b,i)=>`<button class="chip" data-i="${i}"><i class="gl">${GLY[b.st]}</i><span><b>${esc(b.ref.tmp?'Handheld':b.ref.tag)}</b> <small>${fD(b.d)} · ${b.q<0?'Blocked':b.q>=1?'Fresnel clear':Math.round(b.q*100)+'% Fresnel'}</small></span></button>`).join('')||'<span class="chip"><small>No nodes within view range — tap the ground to add one</small></span>';
+ $('#povChips').innerHTML=POV.beacons.map((b,i)=>`<button class="chip" data-i="${i}"><i class="gl">${GLY[b.st]}</i><span><b>${esc(b.ref.tmp?'Handheld':b.ref.tag)}</b> <small>${fD(b.d)} · ${b.q<0?'Blocked':b.q>=1?'Fresnel clear':Math.round(b.q*100)+'% Fresnel'}</small></span></button>`).join('')||'';
  document.querySelectorAll('#povChips .chip[data-i]').forEach(c=>c.onclick=()=>povLookAt(POV.beacons[+c.dataset.i]));POV.dirty=true}
 function povLookAt(b){POV.yaw=rad(b.brg);POV.pitch=Math.max(-1.4,Math.min(1.4,b.pitch));POV.dirty=true}
 function povLoop(){if(!POV.on||!POV.scene)return;requestAnimationFrame(povLoop);
  if(POV.fogOn&&POV.fogG&&!matchMedia('(prefers-reduced-motion:reduce)').matches){POV.fogG.children.forEach((m,i)=>{m.material.map.offset.x+=(i?.00004:.00007);m.material.map.offset.y+=(i?-.00002:.00003)});POV.dirty=true}
- if(!POV.dirty)return;POV.dirty=false;if(POV.sky)POV.sky.position.y=POV.h;
- const c=POV.cam;c.rotation.y=-POV.yaw;c.rotation.x=POV.pitch;c.fov=POV.fov;c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();c.updateMatrixWorld();povDeclutter();povR.render(POV.scene,c);povHud()}
+ if(!POV.dirty||document.body.classList.contains('picking'))return;POV.dirty=false;if(POV.sky)POV.sky.position.y=POV.h;
+ const c=POV.cam;c.rotation.y=-POV.yaw;c.rotation.x=POV.pitch;c.fov=POV.fov;c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();c.updateMatrixWorld();povDeclutter();povR.render(POV.scene,c);povHud();drawNetOverlay()}
 function povHud(){
  const cv=$('#povHdg'),W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
@@ -1061,16 +989,16 @@ function povHud(){
  g.fillStyle='#f0612a';g.beginPath();g.moveTo(W/2-7,H);g.lineTo(W/2+7,H);g.lineTo(W/2,H-9);g.fill();
  const p=POV.pitch*180/Math.PI;$('#povRead').textContent=`${String(Math.round(yaw)%360).padStart(3,'0')}° · ${p>=0?'+':''}${p.toFixed(1)}° · ${(60/POV.fov).toFixed(1)}×`}
 function povPick(x,y){
- {const L1=povLmAt(x,y);if(L1){const u=L1.sp.userData,box=$('#povTap'),G={peak:'Peak',town:'Town',tower:'Tower',lake:'Water'}[u.k];
+ {const L1=povLmAt(x,y);if(L1){const u=L1.sp.userData,box=$('#povTap'),G={peak:'Peak',town:'Town',tower:'Tower',lake:'Water',spot:'Better spot',site:'Network site'}[u.k];
   box.innerHTML=`<span><b>${esc(u.name)}</b><br><small style="color:var(--mute)">${G} · ${fD(u.d)} · ${Math.round(u.brg)}° · ${fH(u.gr)}</small></span><button class="btn sm" id="povAdd">Add node</button><button class="btn sm p" id="povGo">Stand here</button>`;box.hidden=false;
   $('#povAdd').onclick=async()=>{const r=RADIOS[1],nd={id:'n'+Date.now(),tag:'R'+seq,name:u.name.slice(0,24),lat:u.lat,lon:u.lon,h:6,tx:r.tx,gain:r.gain,loss:r.loss,ground:null};seq++;nodes.push(nd);save();drawNodes();povBeacons();box.hidden=true;toast('Added '+nd.name);nd.ground=await groundAt(nd);save();render()};
-  $('#povGo').onclick=()=>{const t=tmpPoint({lat:u.lat,lon:u.lon},S.mast);t.name=u.name;closePOV();openPOV(t,S.mast)};return}}
+  $('#povGo').onclick=()=>{const t=tmpPoint({lat:u.lat,lon:u.lon},S.mast);t.name=u.name;standAt(t,S.mast)};return}}
  const T=THREE,rc=new T.Raycaster();rc.setFromCamera(new T.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),POV.cam);const hit=rc.intersectObject(POV.mesh)[0],box=$('#povTap');
  if(!hit){box.hidden=true;return}
  const p=hit.point,lat=POV.o.lat+(-p.z)/111320,lon=POV.o.lon+p.x/(111320*POV.cl),d=Math.hypot(p.x,p.z),b=(Math.atan2(p.x,-p.z)*180/Math.PI+360)%360,c=sampleRay(POV.v,lat,lon),gr=elev(lat,lon,POV.z);
  box.innerHTML=`<span><b>${fD(d)} · ${Math.round(b)}°</b><br><small style="color:var(--mute)">${fH(gr)} ground · ${['Hidden from here','Grazing view','In view','Clear view'][c]}</small></span><button class="btn sm" id="povAdd">Add node</button><button class="btn sm p" id="povGo">Stand here</button>`;box.hidden=false;
  $('#povAdd').onclick=async()=>{const r=RADIOS[1],nd={id:'n'+Date.now(),tag:'R'+seq,name:'Node '+seq,lat,lon,h:6,tx:r.tx,gain:r.gain,loss:r.loss,ground:null};seq++;nodes.push(nd);save();drawNodes();povBeacons();box.hidden=true;toast('Added '+nd.name);nd.ground=await groundAt(nd);save();render()};
- $('#povGo').onclick=()=>{const t=tmpPoint({lat,lon},S.mast);t.name='Test site';closePOV();openPOV(t,S.mast)}}
+ $('#povGo').onclick=()=>{const t=tmpPoint({lat,lon},S.mast);t.name='Test site';standAt(t,S.mast)}}
 {
  const gl=$('#povGL'),ptrs=new Map();let pinch=null,drag=null;
  gl.addEventListener('pointerdown',e=>{try{gl.setPointerCapture(e.pointerId)}catch(err){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -1082,23 +1010,199 @@ function povPick(x,y){
  gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
  gl.addEventListener('wheel',e=>{e.preventDefault();POV.fov=Math.min(80,Math.max(5,POV.fov*Math.exp(e.deltaY*.001)));POV.dirty=true},{passive:false});
  addEventListener('keydown',e=>{if(!POV.on)return;const k={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,.03],ArrowDown:[0,-.03]}[e.key];
-  if(e.key==='Escape')closePOV();else if(k){POV.yaw+=k[0]*POV.fov/60;POV.pitch=Math.max(-1.4,Math.min(1.4,POV.pitch+k[1]*POV.fov/60));POV.dirty=true;e.preventDefault()}});
+  if(e.key==='Escape')closePS();else if(k){POV.yaw+=k[0]*POV.fov/60;POV.pitch=Math.max(-1.4,Math.min(1.4,POV.pitch+k[1]*POV.fov/60));POV.dirty=true;e.preventDefault()}});
  addEventListener('resize',()=>{if(POV.on&&povR){povR.setSize(innerWidth,innerHeight,false);POV.dirty=true}});
- $('#povX').onclick=closePOV;
  // view modes: Photo (imagery) → Relief (LiDAR shading) → Night vision
- $('#povMode').onclick=()=>{if(!POV.texCv)return;const order=['photo','relief','nv'],nx=order[(order.indexOf(POV.mode||'photo')+1)%3];POV.mode=nx;
+ $('#dkView').onclick=()=>{if(!POV.texCv)return;const order=['photo','relief','nv'],nx=order[(order.indexOf(POV.mode||'photo')+1)%3];POV.mode=nx;
   if(!POV.photo)POV.photo=POV.base;POV.base=nx==='relief'?POV.relief:POV.photo;povCompose();$('#pov').classList.toggle('nv',nx==='nv');
-  $('#povMode').textContent='View: '+{photo:'Photo',relief:'Relief',nv:'Night'}[nx];POV.dirty=true};
- $('#povAR').onclick=()=>POV.ar?arOff():arOn();
- const setH=dh=>{if(!POV.cam)return;POV.h=Math.max(0,POV.h+dh);POV.cam.position.y=POV.h;povSub();POV.dirty=true;clearTimeout(POV.ht);POV.ht=setTimeout(()=>{if(POV.on){povTint();povBeacons()}},350)};
+  $('#dkViewL').textContent={photo:'Photo',relief:'Relief',nv:'Night'}[nx];POV.dirty=true};
+ $('#dkAR').onclick=()=>POV.ar?arOff():arOn();
+ const setH=dh=>povSetH(POV.h+dh);
  $('#povUp').onclick=()=>setH(imp()?1.524:1);$('#povDn').onclick=()=>setH(imp()?-1.524:-1);
 }
 
+/* ================= POV-first shell ================= */
+const Q=s=>document.querySelector(s);
+const on2=(sel,fn)=>{const el=Q(sel);if(el)el.onclick=fn};
+const LQ={good:'#3ee08f',ok:'#f5d547',bad:'#ff4d5e'};
+const netLayer=L.layerGroup().addTo(map);
+function radioOpts(nd){return RADIOS.map((r,i)=>`<option value="${i}" ${r.tx===nd.tx&&r.gain===nd.gain?'selected':''}>${r.n}</option>`).join('')+`<option value="c" ${RADIOS.some(r=>r.tx===nd.tx&&r.gain===nd.gain)?'':'selected'}>Custom</option>`}
+function drawNodes(){nodeLayer.clearLayers();
+ for(const nd of nodes)L.marker([nd.lat,nd.lon],{icon:L.divIcon({className:'',html:`<div class="mk${nd.locked?' lk':''}">${esc(nd.tag)}<span class="mk-l">${esc(nd.name)}</span></div>`,iconSize:[0,0]})})
+  .on('click',ev=>{L.DomEvent.stopPropagation(ev);map.setView([nd.lat,nd.lon],Math.max(map.getZoom(),14))}).addTo(nodeLayer)}
+let psView=null;
+function refresh(){drawNodes();if(POV.on&&POV.scene)povBeacons();if(psView&&!Q('#ps').hidden)psView()}
+function render(){refresh()}
+function tmpPoint(p,h){return {id:'tmp',tag:'•',name:p.name||'Map spot',lat:p.lat,lon:p.lon,h:h??S.mast,tx:RADIOS[1].tx,gain:RADIOS[1].gain,loss:RADIOS[1].loss,tmp:1}}
+function setDock(id){document.querySelectorAll('.dock button:not(#dkAR)').forEach(b=>b.setAttribute('aria-pressed',b.id===id))}
+function openPS(t,r,a,back){Q('#psT').textContent=t;psView=()=>{Q('#psB').innerHTML=r();a&&a()};psView();Q('#ps').hidden=false;const bb=Q('#psBack');bb.hidden=!back;bb.onclick=back||null;Q('#povTap').hidden=true}
+function closePS(){Q('#ps').hidden=true;psView=null;setDock(null)}
+Q('#psX').onclick=closePS;
+async function addNodeAt(lat,lon,h,name){const r=RADIOS[1],nd={id:'n'+Date.now()+Math.random().toString(36).slice(2,6),tag:'R'+seq,name:String(name||'Node '+seq).slice(0,24),lat,lon,h:h??6,tx:r.tx,gain:r.gain,loss:r.loss,ground:null};
+ seq++;nodes.push(nd);save();refresh();toast('Saved '+nd.name);nd.ground=await groundAt(nd);save();refresh();return nd}
+
+/* ----- start screen, picker, search ----- */
+function showStart(){Q('#start').hidden=false;const l=S.last,b=Q('#stLast');if(l&&isFinite(l.lat)){b.hidden=false;b.querySelector('b').textContent='Back to '+l.name;b.querySelector('small').textContent=fH(l.h)+' antenna · '+l.lat.toFixed(4)+', '+l.lon.toFixed(4)}}
+function hideStart(){Q('#start').hidden=true}
+function gps(cb){if(!navigator.geolocation){toast('Location isn’t available on this device');return}toast('Finding you…',10000);
+ navigator.geolocation.getCurrentPosition(p=>{Q('#toast').classList.remove('on');cb({lat:p.coords.latitude,lon:p.coords.longitude})},()=>toast('Location is blocked. Allow it in your browser, or pick on the map.',5000),{enableHighAccuracy:true,timeout:12000})}
+let curSpot=null;
+function standAt(p,h){hideStart();hidePick();closePS();
+ const o=p.id&&!p.tmp?p:tmpPoint(p,h),hh=h??o.h??S.mast;if(POV.on)closePOV();
+ curSpot=o;S.last={lat:o.lat,lon:o.lon,name:o.name,h:hh};save();openPOV(o,hh,p.look);if(o.tmp&&!p.name)nameSpot(o)}
+async function nameSpot(o){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&lat=${o.lat}&lon=${o.lon}`),j=await r.json(),a=j.address||{};
+ const t=a.hamlet||a.village||a.town||a.city||a.suburb||a.county;if(!t)return;o.name='Near '+t;if(S.last&&S.last.lat===o.lat){S.last.name=o.name;save()}if(curSpot===o)Q('#povName').textContent=o.name}catch(e){}}
+function showPick(){document.body.classList.add('picking');Q('#pick').hidden=false;Q('#pkBack').hidden=false;closePS();hideStart();drawNodes();drawNetMap();
+ if(POV.o)map.setView([POV.o.lat,POV.o.lon],Math.max(map.getZoom(),13));map.invalidateSize();setTimeout(elUnder,250)}
+function hidePick(){document.body.classList.remove('picking');Q('#pick').hidden=true;if(POV.on)POV.dirty=true}
+Q('#stGPS').onclick=()=>gps(p=>standAt({lat:p.lat,lon:p.lon,name:'My location'}));
+Q('#stPick').onclick=showPick;
+Q('#stLast').onclick=()=>{const l=S.last;standAt({lat:l.lat,lon:l.lon,name:l.name},l.h)};
+Q('#pkBack').onclick=()=>{hidePick();if(!POV.o)showStart()};
+Q('#pkGo').onclick=()=>{const c=map.getCenter();standAt({lat:c.lat,lon:c.lng})};
+Q('#pkGPS').onclick=()=>gps(p=>map.setView([p.lat,p.lon],15));
+Q('#pkLayer').onclick=()=>{S.base=S.base==='sat'?'topo':'sat';applyLayers();save();toast(S.base==='sat'?'Satellite map':'Topo map')};
+map.on('click',e=>{if(document.body.classList.contains('picking'))map.panTo(e.latlng)});
+function wireSearch(inp,res,onPick){let t=0,id=0;
+ inp.addEventListener('input',()=>{clearTimeout(t);const q=inp.value.trim();if(q.length<3){res.innerHTML='';return}
+  t=setTimeout(async()=>{const my=++id;try{const c=POV.o||{lat:map.getCenter().lat,lon:map.getCenter().lng};
+   const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q='+encodeURIComponent(q)+'&viewbox='+[c.lon-1.5,c.lat+1.5,c.lon+1.5,c.lat-1.5].join(','));
+   const j=await r.json();if(my!==id)return;
+   res.innerHTML=j.length?j.map((x,i)=>`<button data-i="${i}"><b>${esc(x.name||x.display_name.split(',')[0])}</b><small>${esc(x.display_name)}</small></button>`).join(''):'<button disabled><small>No matches</small></button>';
+   res.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const x=j[+b.dataset.i];res.innerHTML='';inp.value='';inp.blur();onPick({lat:+x.lat,lon:+x.lon,name:x.name||x.display_name.split(',')[0]})})}
+  catch(e){res.innerHTML='<button disabled><small>Search isn’t available right now</small></button>'}},450)});
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('button[data-i]');if(b)b.click()}})}
+wireSearch(Q('#stQ'),Q('#stRes'),p=>standAt(p));
+wireSearch(Q('#pkQ'),Q('#pkRes'),p=>map.setView([p.lat,p.lon],15));
+
+/* ----- height ----- */
+function povSetH(v){if(!POV.cam)return;POV.h=Math.max(0,Math.min(300,v));POV.cam.position.y=POV.h;if(S.last){S.last.h=POV.h;save()}povSub();POV.dirty=true;
+ clearTimeout(POV.ht);POV.ht=setTimeout(()=>{if(POV.on){povTint();povBeacons()}},350)}
+Q('#povH').onclick=()=>{if(!POV.cam)return;setDock(null);
+ openPS('Antenna height',()=>`<p class="note" style="margin-top:0;font-size:14px">How high is the antenna above the ground here?</p><div class="chipset">${[['Handheld',1.5],['Rooftop',7.6],['Mast',10],['Tall mast',18],['Tower',30],['Big tower',60]].map(([l,v])=>`<button class="btn${Math.abs(POV.h-v)<.3?' p':''}" data-h="${v}">${l} · ${fH(v)}</button>`).join('')}</div><p class="note">Or use + and − on the right edge.</p>`,
+  ()=>document.querySelectorAll('#psB [data-h]').forEach(b=>b.onclick=()=>{povSetH(+b.dataset.h);closePS()}))};
+
+/* ----- this spot ----- */
+Q('#povInfo').onclick=()=>{if(!POV.o||!POV.scene)return;setDock(null);
+ openPS(POV.o.name,()=>{const o=POV.o;return `<div class="g3"><div class="stat"><span>Ground</span><b>${fH(POV.e0)}</b></div><div class="stat"><span>Antenna</span><b>${fH(POV.h)}</b></div><div class="stat"><span>Can see</span><b>${POV.covA!=null?fA(POV.covA):'—'}</b></div></div>
+  <span class="lbl">360° horizon from here</span><div class="prof" style="height:120px;margin-top:0"><canvas id="hzc"></canvas></div><p class="note" id="hzn" style="margin-top:0"></p>
+  <p class="note mono">${o.lat.toFixed(5)}, ${o.lon.toFixed(5)}</p>
+  <div class="row" style="margin-top:10px"><button class="btn sm p" id="iSave">Save as a node</button><button class="btn sm" id="iCopy">Copy coordinates</button></div>`},
+  ()=>{lastView={o:POV.o,hz:POV.v&&POV.v.hz};requestAnimationFrame(drawHorizon);
+   on2('#iSave',()=>addNodeAt(POV.o.lat,POV.o.lon,POV.h,POV.o.tmp?POV.o.name:POV.o.name+' 2'));
+   on2('#iCopy',()=>{const t=POV.o.lat.toFixed(6)+', '+POV.o.lon.toFixed(6);navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast(t,6000))})})};
+
+/* ----- nodes ----- */
+function nodeRows(){return nodes.map(x=>{const b=(POV.beacons||[]).find(v=>v.ref===x),gl=b?({good:'●',ok:'◐',bad:'○'})[b.st]:'';
+ return `<li data-id="${x.id}" class="sw"><div class="sw-bg" aria-hidden="true"><span class="l">${x.locked?'UNLOCK':'LOCK'}</span><span class="r">DELETE</span></div><div class="sw-fg"><span class="dot${x.locked?' lk':''}">${esc(x.tag)}</span><span class="t"><b>${esc(x.name)}${x.locked?'<span class="lk-tag">LOCKED</span>':''}</b><small>${POV.o?fD(dist(POV.o,x))+' away · ':''}${fH(x.h)} antenna</small></span>${gl?`<span class="mono" style="font-size:16px">${gl}</span>`:''}</div></li>`}).join('')}
+function openNodes(){setDock('dkNodes');
+ openPS('Nodes',()=>(nodes.length?`<ul class="list" style="margin-top:0">${nodeRows()}</ul><p class="sw-help">Tap for options · ← swipe to delete · swipe to lock →</p>`:'<p class="note" style="font-size:14px;margin-top:0">No nodes yet. Save the spot you’re standing on, or tap the ground in the 3D view and choose Add node.</p>')+`<div class="row" style="margin-top:12px"><button class="btn p" id="nAdd">Save this spot as a node</button></div>`,
+  ()=>{document.querySelectorAll('#psB .list li[data-id]').forEach(li=>{swipeRow(li);li.onclick=()=>{if(li.dataset.sw){delete li.dataset.sw;return}openNode(nodes.find(x=>x.id===li.dataset.id))}});
+   on2('#nAdd',()=>POV.o&&addNodeAt(POV.o.lat,POV.o.lon,POV.h,POV.o.tmp?POV.o.name:null))})}
+function openNode(nd){if(!nd)return;
+ openPS(nd.name,()=>{const b=(POV.beacons||[]).find(x=>x.ref===nd);return `${nd.locked?'<p class="note" style="margin-top:0">Locked. Swipe right in the list to unlock.</p>':''}
+  <div class="row"><button class="btn sm p" id="ndReach">Can I reach it?</button>${b?'<button class="btn sm" id="ndLook">Look at it</button>':''}<button class="btn sm" id="ndGo">Stand here</button><button class="btn sm" id="ndNet">Build network</button></div>
+  <fieldset ${nd.locked?'disabled':''} style="border:0;margin:6px 0 0;padding:0;min-width:0"><div class="g2"><div><span class="lbl">Name</span><input class="in" id="ndName" value="${esc(nd.name)}"></div><div><span class="lbl">Antenna height (${imp()?'ft':'m'})</span><input class="in" id="ndH" type="number" inputmode="decimal" value="${hOut(nd.h)}"></div></div>
+  <span class="lbl">Radio</span><select class="in" id="ndR">${radioOpts(nd)}</select></fieldset>
+  <div class="g3" style="margin-top:10px"><div class="stat"><span>Ground</span><b>${nd.ground==null?'…':fH(nd.ground)}</b></div><div class="stat"><span>From you</span><b>${POV.o?fD(dist(POV.o,nd)):'—'}</b></div><div class="stat"><span>EIRP</span><b>${(nd.tx+nd.gain-nd.loss).toFixed(0)} dBm</b></div></div>`},
+  ()=>{const b=(POV.beacons||[]).find(x=>x.ref===nd);
+   on2('#ndReach',()=>reach(nd));on2('#ndLook',()=>{povLookAt(b);closePS()});on2('#ndGo',()=>standAt(nd,nd.h));on2('#ndNet',()=>openNet(nd));
+   const nm=Q('#ndName');if(nm)nm.onchange=e=>{nd.name=e.target.value.trim()||nd.tag;save();refresh();Q('#psT').textContent=nd.name};
+   const hh=Q('#ndH');if(hh)hh.onchange=e=>{const v=parseFloat(e.target.value);if(v>=0){nd.h=hIn(v);save();refresh()}};
+   const rr=Q('#ndR');if(rr)rr.onchange=e=>{const r=RADIOS[+e.target.value];if(r){nd.tx=r.tx;nd.gain=r.gain;nd.loss=r.loss;save();refresh()}}},openNodes)}
+function hereNode(){const o=POV.o;return {...o,h:POV.h,tx:o.tx??RADIOS[1].tx,gain:o.gain??RADIOS[1].gain,loss:o.loss??RADIOS[1].loss}}
+async function reach(nd){if(!POV.o)return;const A=hereNode();
+ openPS('Reach '+nd.name,()=>'<p class="note" style="font-size:14px;margin-top:0">Checking the path with LiDAR…</p><div class="bar"><i style="width:65%"></i></div>',null,()=>openNode(nd));
+ try{const P=await profile(A,nd);lastLink={A,B:nd,P,R:analyze(A,nd,P)}}catch(e){if(!elevFail(e))showAlert('Couldn’t get elevation for this path. Check your signal and try again.');return}
+ const b=(POV.beacons||[]).find(x=>x.ref===nd);if(b)povLookAt(b);
+ openPS('Reach '+nd.name,linkCard,()=>requestAnimationFrame(drawProfile),()=>openNode(nd))}
+function linkCard(){const{R,P}=lastLink,k=R.v,m=R.margin.toFixed(0);
+ const say={good:`Yes. Clear line of sight with ${m} dB to spare.`,ok:R.blocked?`Maybe. Terrain clips the path, so it relies on the signal bending over (${m} dB margin).`:`Probably. Line of sight is clear, but only ${Math.max(0,Math.round(R.worst*100))}% of the Fresnel zone is open.`,bad:R.blocked?'Unlikely. Terrain or trees block the path.':'Unlikely. Not enough signal margin.'}[k];
+ return `<div class="verdict lv-${k}"><b>${{good:'● SOLID',ok:'◐ MARGINAL',bad:'○ NO LINK'}[k]}</b><small>${say}</small></div>
+ <div class="g3"><div class="stat"><span>Distance</span><b>${fD(R.D)}</b></div><div class="stat"><span>Margin</span><b>${R.margin.toFixed(1)} dB</b></div><div class="stat"><span>Fresnel</span><b>${R.worst===Infinity?'—':R.worst<0?'Blocked':Math.round(Math.min(R.worst,9.99)*100)+'%'}</b></div></div>
+ <div class="prof"><canvas id="pc"></canvas></div>
+ <p class="note">${S.preset} · ${P.src==='3dep'?'USGS LiDAR':'terrain tiles'} · trees ${fH(S.canopy)}. Aim for 60%+ Fresnel and 10 dB+ margin.</p>`}
+
+/* ----- better spot ----- */
+let spotR=3219,spots=[];
+function openSpot(){setDock('dkSpot');
+ openPS('Find a better spot',()=>`<p class="note" style="font-size:14px;margin-top:0">MAST checks the high ground around you and ranks each spot by how much it can see${nodes.length?' that your nodes don’t already cover':''}.</p>
+  <span class="lbl">Search within</span><div class="chipset">${[[1609,'1 mi','1.6 km'],[3219,'2 mi','3.2 km'],[8047,'5 mi','8 km']].map(([v,a,b])=>`<button class="btn sm${spotR===v?' p':''}" data-r="${v}">${imp()?a:b}</button>`).join('')}</div>
+  ${spots.length?spotList():''}<div class="row" style="margin-top:14px"><button class="btn p" id="spGo">${spots.length?'Search again':'Search'}</button></div>`,
+  ()=>{document.querySelectorAll('#psB [data-r]').forEach(b=>b.onclick=()=>{spotR=+b.dataset.r;psView()});on2('#spGo',runSpot);bindSpots()})}
+function spotList(){return `<div style="margin-top:12px">${spots.map((p,i)=>`<div class="site"><span class="dot${i?'':' seed'}">${i+1}</span><span class="t"><b>Sees ${fA(p.area)}${nodes.length?' · +'+fA(p.newA)+' new':''}</b><small>${fD(dist(POV.o,p))} ${dirName(bearing(POV.o,p))} · ${fH(p.el)} ground</small></span><button class="btn sm" data-lk="${i}">Look</button><button class="btn sm p" data-go="${i}">Go</button></div>`).join('')}</div>`}
+function bindSpots(){document.querySelectorAll('#psB [data-go]').forEach(b=>b.onclick=()=>{const p=spots[+b.dataset.go];standAt({lat:p.lat,lon:p.lon,name:'Spot '+(+b.dataset.go+1)},S.mast)});
+ document.querySelectorAll('#psB [data-lk]').forEach(b=>b.onclick=()=>{const p=spots[+b.dataset.lk];povLookAt({brg:bearing(POV.o,p),pitch:Math.atan2(p.el+S.mast-POV.e0-POV.h,dist(POV.o,p))});closePS()})}
+const dirName=b=>['N','NE','E','SE','S','SW','W','NW'][Math.round(b/45)%8];
+async function runSpot(){if(!POV.o||busy)return;busy=true;const o=POV.o,half=spotR,R=S.radius,z=zFor(R+half),[s,w,n,e]=bboxAround(o.lat,o.lon,half),[S2,W2,N2,E2]=bboxAround(o.lat,o.lon,half+R);
+ openPS('Find a better spot',()=>'<p class="note" style="font-size:14px;margin-top:0">Checking the high ground around you…</p><div class="bar"><i id="spBar"></i></div>');
+ try{const er=await ensure(S2,W2,N2,E2,z,p=>{const b=Q('#spBar');if(b)b.style.width=p*35+'%'});elevOK(er);
+  const r=await run('scout',{n,s,e,w,R,z,G:grid(S2,W2,N2,E2,200,200),c:{lat:o.lat,lon:o.lon},half,mast:S.mast,tgt:S.tgtH,nodes:nodes.map(nd=>({lat:nd.lat,lon:nd.lon,h:nd.h}))},er.keys,p=>{const b=Q('#spBar');if(b)b.style.width=35+p*65+'%'});
+  const key=nodes.length?'newA':'area';spots=r.picks.filter(p=>dist(p,o)>150).sort((a,b)=>b[key]-a[key]).slice(0,6);showSpots3D()}
+ catch(err){busy=false;if(!elevFail(err))toast('Search area too large');openSpot();return}
+ busy=false;openSpot()}
+function extraLabels(group,list){if(!POV.scene)return;if(POV[group]){POV.scene.remove(POV[group]);POV.lm=(POV.lm||[]).filter(sp=>sp.parent!==POV[group]);POV[group].children.forEach(c=>{c.material.map.dispose();c.material.dispose()})}
+ const T=THREE,g=new T.Group(),{o,e0,cl}=POV,k2=2*S.k*RE;
+ for(const it of list){const d=dist(o,it);if(d<20||d>POV.R)continue;const lt=lmTex(it.k,it.name,it.sub),sp=new T.Sprite(new T.SpriteMaterial({map:lt.t,depthTest:false,sizeAttenuation:false,fog:false,transparent:true}));
+  sp.center.set(.5,0);sp.scale.set(.075*lt.a,.075,1);sp.position.set((it.lon-o.lon)*111320*cl,elev(it.lat,it.lon,POV.z)+it.h-e0-d*d/k2,-(it.lat-o.lat)*111320);sp.renderOrder=9;
+  sp.userData={pr:99-list.indexOf(it),k:it.k,name:it.name,d,lat:it.lat,lon:it.lon,gr:elev(it.lat,it.lon,POV.z),brg:bearing(o,it)};g.add(sp)}
+ POV[group]=g;POV.scene.add(g);POV.lm=(POV.lm||[]).concat(g.children);POV.dirty=true}
+function showSpots3D(){extraLabels('spG',spots.map((p,i)=>({k:'spot',name:'Spot '+(i+1),sub:fA(nodes.length?p.newA:p.area)+(nodes.length?' new':' in view'),lat:p.lat,lon:p.lon,h:S.mast})))}
+
+/* ----- network builder ----- */
+let NET=null,netK=5,netHalf=5000;
+function openNet(seedNode){setDock('dkNet');const seed=seedNode||null;
+ openPS('Build a network',()=>`<p class="note" style="font-size:14px;margin-top:0">Starting from ${seed?esc(seed.name):'where you’re standing'}, MAST picks the best nearby sites that can link back into the network and add the most new coverage. Then it draws every link: <b class="lk-good">green</b> clear, <b class="lk-ok">yellow</b> partial, <b class="lk-bad">red</b> blocked.</p>
+  <span class="lbl">Up to</span><div class="chipset">${[3,5,7].map(v=>`<button class="btn sm${netK===v?' p':''}" data-k="${v}">${v} sites</button>`).join('')}</div>
+  <span class="lbl">Within</span><div class="chipset">${[[3219,'2 mi','3 km'],[5000,'3 mi','5 km'],[8047,'5 mi','8 km']].map(([v,a,b])=>`<button class="btn sm${netHalf===v?' p':''}" data-a="${v}">${imp()?a:b}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn p" id="netGo">Build network</button>${NET?'<button class="btn" id="netShow">Show current plan</button>':''}</div>`,
+  ()=>{document.querySelectorAll('#psB [data-k]').forEach(b=>b.onclick=()=>{netK=+b.dataset.k;psView()});document.querySelectorAll('#psB [data-a]').forEach(b=>b.onclick=()=>{netHalf=+b.dataset.a;psView()});
+   on2('#netGo',()=>buildNet(seed));on2('#netShow',showNet)},seedNode?()=>openNode(seedNode):null)}
+async function buildNet(seedNode){if(busy)return;const sd=seedNode?{lat:seedNode.lat,lon:seedNode.lon,h:seedNode.h,name:seedNode.name}:(POV.o?{lat:POV.o.lat,lon:POV.o.lon,h:POV.h,name:POV.o.name}:null);if(!sd)return;
+ busy=true;const R=S.radius,half=netHalf,z=zFor(R+half),[s,w,n,e]=bboxAround(sd.lat,sd.lon,half),[S2,W2,N2,E2]=bboxAround(sd.lat,sd.lon,half+R);
+ openPS('Building network',()=>'<p class="note" style="font-size:14px;margin-top:0">Finding high ground, tracing coverage and testing every link…</p><div class="bar"><i id="ntBar"></i></div>');
+ try{const er=await ensure(S2,W2,N2,E2,z,p=>{const b=Q('#ntBar');if(b)b.style.width=p*30+'%'});elevOK(er);
+  const r=await run('net',{n,s,e,w,R,z,G:grid(S2,W2,N2,E2,200,200),seed:{lat:sd.lat,lon:sd.lon,h:sd.h},mast:S.mast,tgt:S.tgtH,K:netK,maxL:Math.min(2*R,25000),lam:lam()},er.keys,p=>{const b=Q('#ntBar');if(b)b.style.width=30+p*70+'%'});
+  NET={...r,seed:sd,z};r.sites.forEach((x,i)=>x.name=i?'S'+i:sd.name)}
+ catch(err){busy=false;if(!elevFail(err))toast('Network area too large');openNet(seedNode);return}
+ busy=false;netTo3D();drawNetMap();showNet()}
+function showNet(){if(!NET)return;setDock('dkNet');const sites=NET.sites,L1=NET.links,cnt={good:0,ok:0,bad:0};L1.forEach(l=>cnt[l.c]++);
+ openPS('Network plan',()=>`<div class="verdict v-mono"><b class="big-stat">${fA(NET.total)}</b><small>covered by ${sites.length} site${sites.length>1?'s':''}${sites.length<2?'. No other site could link in and add coverage.':''}</small></div>
+  <div class="lkey"><span><i style="background:${LQ.good}"></i>${cnt.good} clear</span><span><i style="background:${LQ.ok}"></i>${cnt.ok} partial</span><span><i style="background:${LQ.bad}"></i>${cnt.bad} blocked</span></div>
+  ${sites.map((x,i)=>{const ls=L1.filter(l=>l.a===i||l.b===i).map(l=>`<span class="lk-${l.c}">${{good:'●',ok:'◐',bad:'○'}[l.c]}</span>`).join('');
+   return `<div class="site"><span class="dot${i?'':' seed'}">${i?'S'+i:'★'}</span><span class="t"><b>${i?'+'+fA(x.gain)+' new':esc(x.name)+' · '+fA(x.gain)}</b><small>${i?fD(dist(NET.seed,x))+' '+dirName(bearing(NET.seed,x))+' · ':''}${fH(x.el)} ground · ${fH(x.h)} antenna</small><small style="display:block;font-size:13px">${ls||'no links in range'}</small></span>${i?`<button class="btn sm" data-go="${i}">Go</button>`:''}</div>`}).join('')}
+  <div class="row" style="margin-top:12px"><button class="btn p" id="netSave">Save sites as nodes</button><button class="btn" id="netNew">Rebuild</button><button class="btn d" id="netClr">Clear</button></div>`,
+  ()=>{document.querySelectorAll('#psB [data-go]').forEach(b=>b.onclick=()=>{const x=NET.sites[+b.dataset.go];standAt({lat:x.lat,lon:x.lon,name:x.name},x.h)});
+   on2('#netSave',async()=>{let k=0;for(let i=1;i<NET.sites.length;i++){const x=NET.sites[i];if(nodes.some(nd=>dist(nd,x)<30))continue;await addNodeAt(x.lat,x.lon,x.h,'Site '+i);k++}toast(k?'Saved '+k+' sites as nodes':'Already saved')});
+   on2('#netNew',()=>openNet());on2('#netClr',()=>{NET=null;netTo3D();drawNetMap();closePS()})})}
+function netPos(x,hAbove){const{o,e0,cl}=POV,d=dist(o,x),k2=2*S.k*RE;return new THREE.Vector3((x.lon-o.lon)*111320*cl,elev(x.lat,x.lon,POV.z)-e0-d*d/k2+hAbove,-(x.lat-o.lat)*111320)}
+function netTo3D(){if(!POV.scene)return;
+ if(!NET){extraLabels('netG',[]);POV.netSeg=[];POV.dirty=true;return}
+ const here=x=>POV.o&&dist(POV.o,x)<15;
+ extraLabels('netG',NET.sites.map((x,i)=>here(x)?null:{k:'site',name:i?'S'+i:'★ '+x.name,sub:i?'+'+fA(x.gain):'start',lat:x.lat,lon:x.lon,h:x.h}).filter(Boolean));
+ POV.netSeg=NET.links.map(l=>{const a=NET.sites[l.a],b=NET.sites[l.b];return {a:here(a)?new THREE.Vector3(0,POV.h-1.5,0):netPos(a,a.h),b:here(b)?new THREE.Vector3(0,POV.h-1.5,0):netPos(b,b.h),c:l.c}});POV.dirty=true}
+function drawNetOverlay(){const cv=Q('#povNet'),W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!POV.netSeg||!POV.netSeg.length||!POV.cam)return;
+ const v=new THREE.Vector3();g.lineCap='round';g.lineJoin='round';
+ for(const pass of [0,1])for(const sg of POV.netSeg){const pts=[];for(let i=0;i<=32;i++){v.copy(sg.a).lerp(sg.b,i/32).project(POV.cam);pts.push(v.z<1?[(v.x+1)/2*W,(1-v.y)/2*H]:null)}
+  g.beginPath();let pen=false;for(const p of pts){if(!p){pen=false;continue}if(pen)g.lineTo(p[0],p[1]);else{g.moveTo(p[0],p[1]);pen=true}}
+  if(pass===0){g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=5.5;g.setLineDash([])}else{g.strokeStyle=LQ[sg.c];g.lineWidth=2.4;g.setLineDash(sg.c==='bad'?[2,8]:sg.c==='ok'?[12,7]:[])}
+  g.stroke()}g.setLineDash([])}
+function drawNetMap(){netLayer.clearLayers();if(!NET)return;
+ for(const l of NET.links){const a=NET.sites[l.a],b=NET.sites[l.b];L.polyline([[a.lat,a.lon],[b.lat,b.lon]],{color:'#000',weight:7,opacity:.55}).addTo(netLayer);
+  L.polyline([[a.lat,a.lon],[b.lat,b.lon]],{color:LQ[l.c],weight:3.5,dashArray:l.c==='bad'?'2 8':l.c==='ok'?'12 7':null}).addTo(netLayer)}
+ NET.sites.forEach((x,i)=>L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',html:`<div class="cand${i?'':' top'}"><span>${i?'S'+i:'★'}</span></div>`,iconSize:[0,0]})}).addTo(netLayer))}
+
+/* ----- dock ----- */
+on2('#dkMove',()=>{showPick()});
+on2('#dkNet',()=>NET?showNet():openNet());
+on2('#dkSpot',openSpot);
+on2('#dkNodes',openNodes);
+
 /* boot */
-setMode('add');drawNodes();posUp();setTimeout(elUnder,400);
-{const sp=$('#splash');const go=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),950);setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{loadThree().catch(()=>{});loadSky()}),2500)};sp.onclick=go;sp.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()};sp.tabIndex=0}
-if(innerWidth<900&&nodes.length===0)sheet.classList.remove('min');
-window.__ridge={analyze,rays,mask,grid,sens,fspl,dist,S,POV,elev,wk:()=>WK};
+drawNodes();
+{const sp=$('#splash');const go=()=>{sp.classList.add('out');showStart();setTimeout(()=>sp.remove(),950);setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{loadThree().catch(()=>{});loadSky()}),2500)};sp.onclick=go;sp.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()};sp.tabIndex=0}
+window.__ridge={analyze,rays,mask,grid,sens,fspl,dist,S,POV,elev,wk:()=>WK,get NET(){return NET},standAt,buildNet};
 }
 </script>
 </body>

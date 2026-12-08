@@ -4,16 +4,24 @@ A LiDAR terrain planner for Meshtastic mesh networks and repeater site scouting.
 
 ## What it does
 
-- **Nodes**: drop your nodes and candidate sites on the map. Ground elevation comes from USGS 3DEP LiDAR.
-- **Link**: get a terrain profile between two points with line of sight, 60% Fresnel clearance, earth curvature, tree canopy, knife-edge obstruction loss, and a link budget against your Meshtastic modem preset.
-- **Coverage**: run a viewshed from any node or hilltop, shaded by how clearly the ground can see the antenna.
-- **Scout**: finds prominent high ground in the current map view and ranks each spot by how much *new* area it would cover beyond your existing nodes.
-- **POV**: stand at a site at antenna height and look around in 3D, with LiDAR terrain, satellite imagery, coverage shading, valley fog, a 360° panorama sky (`sky.jpg`, turned so its sun sits at today's real sunset direction), and other nodes shown with live line-of-sight status.
-  - **Landmarks**: named peaks, towns, comm and fire towers, and lakes from OpenStreetMap. Only the ones you can actually see get a label. Tap a label to stand on it or add it as a node.
-  - **Views**: Photo, LiDAR relief and Night vision.
-  - **AR**: hold your phone up and turn, and the view follows its compass and tilt.
-- **Horizon skyline**: every Coverage result includes a 360° chart of the terrain horizon around the site, with your nodes marked.
-- **Crosshair elevation**: the map shows the ground elevation under the center crosshair as you pan.
+MAST is built around a first-person 3D view (POV). You stand somewhere, look around, and the tools work from where you're standing.
+
+**Choosing where to stand.** When MAST opens, it asks where you want to stand: your GPS location, a spot you pick on the map (move the map under the crosshair), or a place you search for (peak, town or address).
+
+**The 3D view.**
+- LiDAR terrain draped with satellite imagery, under a 360° panorama sky turned so its sun sits at today's real sunset direction, with fog settling in the valleys.
+- Ground shaded by how clearly it can see your antenna.
+- Labels for the peaks, towns, towers and lakes you can actually see. Tap any label, or any patch of ground, to stand there or save it as a node.
+- Raise or lower the antenna with + and − on the right edge. Tap the height to pick a preset.
+- Tap the title card for this spot's elevation, how much ground it covers, and a 360° horizon chart.
+
+**The dock along the bottom.**
+- **Move**: go somewhere else (map, search or GPS).
+- **Network**: starting from one spot, MAST picks the best nearby sites that can link back into the network and add the most new coverage. It then draws every link, both in 3D and on the map: **green** for clear line of sight, **yellow** for partial (Fresnel zone clipped), **red** for blocked. You can save every site as a node.
+- **Scout**: ranks the high ground within 1, 2 or 5 miles by how much it can see. If you have nodes, it ranks by the new ground each spot adds.
+- **Nodes**: your saved nodes. Swipe left to delete (with Undo) or right to lock. Tap a node to ask "Can I reach it?" and get a LiDAR path profile, link margin and verdict, or to look at it, stand on it, or build a network from it.
+- **Photo / Relief / Night**: switch the 3D view between imagery, LiDAR shading and night vision.
+- **AR**: hold your phone up and turn; the view follows its compass and tilt.
 
 ## Run it
 
