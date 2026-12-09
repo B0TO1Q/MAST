@@ -53,11 +53,13 @@ Turn on GitHub Pages (Settings → Pages → Deploy from branch → `main` / roo
 - AWS Terrain Tiles (Terrarium): viewshed and 3D terrain
 - Esri World Imagery and OpenTopoMap basemaps
 - Sentinel-2 L2A (ESA Copernicus) through Microsoft Planetary Computer: the Fresh satellite layer
-- OpenStreetMap landmarks through the public Overpass API
+- OpenStreetMap landmarks and building footprints through the public Overpass API
 
 None of these services need an API key.
 - Leaflet and three.js, loaded from cdnjs
 
 ## Notes
 
-LiDAR elevation is bare earth, so trees and buildings aren't in it. Set the tree canopy height in settings (about 15–20 m for CT hardwoods). Link and coverage results are terrain-based estimates and don't replace a field test.
+**Buildings**: MAST loads OpenStreetMap building footprints within 1.5 mi of where you stand. It uses real heights where they're mapped (height or floor count) and estimates the rest by building type. Buildings are drawn in 3D, block line of sight in every calculation (links, coverage, scout, network, build previews), and the rangefinder hits their walls. You can turn them off in Settings.
+
+**Trees** still use one canopy height you set in Settings (about 15–20 m for CT hardwoods). Real per-tree heights are planned next. Link and coverage results are terrain-based estimates and don't replace a field test.

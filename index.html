@@ -485,7 +485,8 @@ body.picking .ps{bottom:calc(8px + var(--sab))}
  </div>
  <span class="lbl">Tree canopy / clutter <span class="rv" id="vCan"></span></span>
  <input type="range" id="sCan" min="0" max="30" step="1">
- <p class="note">LiDAR elevation here is bare earth, so trees and buildings aren't in it. Canopy adds that height over the whole path, except near each end. Around 15–20 m is typical for CT hardwoods; set 0 for open water, fields or winter-leaf-off optimism.</p>
+ <label class="chk"><input type="checkbox" id="sBld"> Buildings from OpenStreetMap (real heights where mapped)</label>
+ <p class="note">LiDAR elevation here is bare earth. Buildings come from OpenStreetMap within 1.5 mi of where you stand. Trees use this canopy height over the whole path, except near each end. Around 15–20 m is typical for CT hardwoods; set 0 for open water, fields or winter-leaf-off optimism.</p>
  <span class="lbl">Saved plan</span>
  <div class="row">
   <button class="btn sm" id="bExpJ">Export JSON</button><button class="btn sm" id="bExpK">Export KML</button>
@@ -568,6 +569,10 @@ function elevFail(err){if(err&&err.message==='ELEV'){showAlert(`Elevation data d
 function px(z,X,Y){const t=tiles.get(z+'/'+(X>>8)+'/'+(Y>>8));return t&&t.length?t[(Y&255)*256+(X&255)]:0}
 function elev(lat,lon,z){const fx=lon2x(lon,z)-.5,fy=lat2y(lat,z)-.5,X=Math.floor(fx),Y=Math.floor(fy),a=fx-X,b=fy-Y;
  return (px(z,X,Y)*(1-a)+px(z,X+1,Y)*a)*(1-b)+(px(z,X,Y+1)*(1-a)+px(z,X+1,Y+1)*a)*b}
+/* clutter above bare earth at a point: uniform tree canopy (away from the ends) or a mapped building, whichever is taller */
+let BG=null,BGv=0;
+function bldAt(lat,lon){if(!BG)return 0;const x=((lon-BG.w)/(BG.e-BG.w)*BG.W)|0,y=((BG.n-lat)/(BG.n-BG.s)*BG.H)|0;return x>=0&&y>=0&&x<BG.W&&y<BG.H?BG.data[y*BG.W+x]:0}
+function clut(lat,lon,d){let c=d>60?S.canopy:0;if(BG&&d>12){const b=bldAt(lat,lon);if(b>c)c=b}return c}
 function bboxAround(lat,lon,r){const dLa=r/111320,dLo=r/(111320*Math.cos(rad(lat)));return [lat-dLa,lon-dLo,lat+dLa,lon+dLo]}
 const zFor=r=>r>16000?12:13;
 
@@ -592,7 +597,7 @@ async function profile(a,b){
  const zz=D>20000?13:D>8000?14:15,la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);
  if(!z||z.some(isNaN)){const er=await ensure(Math.min(...la),Math.min(...lo),Math.max(...la),Math.max(...lo),zz);elevOK(er);if(er.bad&&!z){const e2=new Error('ELEV');e2.r=er;throw e2}
   const t=pts.map(p=>elev(p[0],p[1],zz));if(!z)z=t;else z=z.map((v,i)=>isNaN(v)?t[i]:v)}
- return {D,d,z,src}}
+ return {D,d,z,src,la:pts.map(p=>p[0]),lo:pts.map(p=>p[1])}}
 
 /* ================= background jobs (Web Worker, main-thread fallback) ================= */
 function jobVis(d,prog){const v=rays(d.o,d.h,d.R,d.N,d.step,d.z,d.tgt);prog(.6);const m=mask(v,d.G);prog(1);return {res:{v,m},tx:[v.data.buffer,m.buffer]}}
@@ -623,7 +628,7 @@ function jobNet(d,prog){
  const picks=[];for(const p of pk){if(dist(p,seed)<500)continue;if(picks.every(q=>dist(p,q)>700))picks.push(p);if(picks.length>=28)break}
  const step=Math.max(25,R/220),k2=2*S.k*RE;
  const q=(a,ha,b,hb)=>{const D=dist(a,b),nn=Math.max(40,Math.min(300,D/20|0)),A0=elev(a.lat,a.lon,z)+ha,B0=elev(b.lat,b.lon,z)+hb;let wr=Infinity;
-  for(let i=1;i<nn;i++){const f=i/nn,d1=D*f,d2=D-d1,t=elev(a.lat+(b.lat-a.lat)*f,a.lon+(b.lon-a.lon)*f,z)+d1*d2/k2+((d1>60&&d2>60)?S.canopy:0),r=(A0+(B0-A0)*f-t)/Math.sqrt(lam*d1*d2/D);if(r<wr)wr=r}
+  for(let i=1;i<nn;i++){const f=i/nn,d1=D*f,d2=D-d1,t=elev(a.lat+(b.lat-a.lat)*f,a.lon+(b.lon-a.lon)*f,z)+d1*d2/k2+clut(a.lat+(b.lat-a.lat)*f,a.lon+(b.lon-a.lon)*f,Math.min(d1,d2)),r=(A0+(B0-A0)*f-t)/Math.sqrt(lam*d1*d2/D);if(r<wr)wr=r}
   return wr};
  const cov=mask(rays(seed,seed.h,R,360,step,z,tgt),G);let covN=0;for(let j=0;j<cov.length;j++){if(cov[j]){cov[j]=1;covN++}}prog(.08);
  const cm=picks.map((p,i)=>{const m=mask(rays(p,mast,R,360,step,z,tgt),G);prog(.08+.62*(i+1)/picks.length);return m});
@@ -655,11 +660,13 @@ function jobShade(d,prog){
   if(y%256===255)prog(.6+.4*y/T)}
  return {res:{rel,shd,p25:sm[sm.length*.25|0],p50:sm[sm.length*.5|0]},tx:[rel.buffer,shd.buffer]}}
 const JOBS={vis:jobVis,scout:jobScout,shade:jobShade,net:jobNet};
-const WSRC=()=>`const RE=${RE};let S={k:1.333,canopy:0};const tiles=new Map();
+const WSRC=()=>`const RE=${RE};let S={k:1.333,canopy:0},BG=null;const tiles=new Map();
 const rad=${rad};const lon2x=${lon2x};const lat2y=${lat2y};
 ${px}
 ${elev}
 ${dist}
+${bldAt}
+${clut}
 ${rays}
 ${sampleRay}
 ${grid}
@@ -669,10 +676,10 @@ ${jobScout}
 ${jobShade}
 ${jobNet}
 const JOBS={vis:jobVis,scout:jobScout,shade:jobShade,net:jobNet};
-onmessage=ev=>{const m=ev.data;try{if(m.tiles)for(const k in m.tiles)tiles.set(k,m.tiles[k]);if(m.S)S=m.S;
+onmessage=ev=>{const m=ev.data;try{if(m.tiles)for(const k in m.tiles)tiles.set(k,m.tiles[k]);if(m.S)S=m.S;if(m.BG!==undefined)BG=m.BG;
  let last=0;const r=JOBS[m.job](m.data,p=>{const t=Date.now();if(t-last>80){last=t;postMessage({id:m.id,prog:p})}});postMessage({id:m.id,result:r.res},r.tx||[])}
  catch(err){postMessage({id:m.id,error:String(err&&err.message||err)})}}`;
-let WK=null,wkId=0;const wkSent=new Set(),wkCb=new Map();
+let WK=null,wkId=0,wkBGv=-1;const wkSent=new Set(),wkCb=new Map();
 function getWorker(){if(WK!==null)return WK;
  try{const u=URL.createObjectURL(new Blob([WSRC()],{type:'text/javascript'}));WK=new Worker(u);
   WK.onmessage=e=>{const m=e.data,cb=wkCb.get(m.id);if(!cb)return;if('prog' in m){cb.prog&&cb.prog(m.prog);return}wkCb.delete(m.id);m.error?cb.rej(new Error(m.error)):cb.res(m.result)};
@@ -681,7 +688,7 @@ function getWorker(){if(WK!==null)return WK;
 async function run(job,data,keys,prog){
  const w=getWorker();
  if(w){try{const tl={};for(const k of keys||[]){const t=tiles.get(k);if(!wkSent.has(k)&&t&&t.length&&!t.bad){tl[k]=t;wkSent.add(k)}}
-   return await new Promise((res,rej)=>{const id=++wkId;wkCb.set(id,{res,rej,prog});w.postMessage({id,job,data,tiles:tl,S:{k:S.k,canopy:S.canopy,freq:S.freq}})})}
+   return await new Promise((res,rej)=>{const id=++wkId;wkCb.set(id,{res,rej,prog});const msg={id,job,data,tiles:tl,S:{k:S.k,canopy:S.canopy,freq:S.freq}};if(wkBGv!==BGv){msg.BG=BG;wkBGv=BGv}w.postMessage(msg)})}
   catch(e){if(e.message!=='WORKER')throw e}}
  await sleep();return JOBS[job](data,prog||(()=>{})).res}
 
@@ -690,7 +697,7 @@ function analyze(A,B,P){
  const n=P.z.length,D=P.D,L=lam(),hA=P.z[0]+A.h,hB=P.z[n-1]+B.h;
  const rows=[];let worst=Infinity,wi=-1,vMax=-Infinity,blocked=false;
  for(let i=0;i<n;i++){
-  const d1=P.d[i],d2=D-d1,bul=d1*d2/(2*S.k*RE),can=(d1>60&&d2>60)?S.canopy:0;
+  const d1=P.d[i],d2=D-d1,bul=d1*d2/(2*S.k*RE),can=P.la?clut(P.la[i],P.lo[i],Math.min(d1,d2)):((d1>60&&d2>60)?S.canopy:0);
   const g=P.z[i]+bul,top=g+can,los=hA+(hB-hA)*d1/D,f1=(d1>0&&d2>0)?Math.sqrt(L*d1*d2/D):0,clr=los-top;
   rows.push({d:d1,g,top,los,f1});
   if(i>0&&i<n-1&&f1>0){if(clr<0)blocked=true;const r=clr/f1;if(r<worst){worst=r;wi=i}
@@ -709,7 +716,7 @@ function rays(o,hAgl,R,N,step,z,tgt){
  for(let r=0;r<N;r++){const b=r/N*2*Math.PI,dla=Math.cos(b)*step/111320,dlo=Math.sin(b)*step/(111320*cl);let mx=-Infinity;
   for(let s=1;s<=ns;s++){const d=s*step,e=elev(o.lat+dla*s,o.lon+dlo*s,z)-d*d/k2;
    const ts=(e+tgt-z0)/d;if(ts>=mx){const m=(ts-mx)*d;out[r*ns+s-1]=mx===-Infinity||m>10?3:m>3?2:1}
-   const os=(e+(d>60?S.canopy:0)-z0)/d;if(os>mx)mx=os}hz[r]=mx===-Infinity?0:Math.atan(mx)*180/Math.PI}
+   const os=(e+clut(o.lat+dla*s,o.lon+dlo*s,d)-z0)/d;if(os>mx)mx=os}hz[r]=mx===-Infinity?0:Math.atan(mx)*180/Math.PI}
  return {o,N,ns,step,R,data:out,hz,ground:z0-hAgl}}
 function sampleRay(v,lat,lon){const cl=Math.cos(rad(v.o.lat)),dy=(lat-v.o.lat)*111320,dx=(lon-v.o.lon)*111320*cl,d=Math.hypot(dx,dy);
  if(d<v.step*.5)return 3;if(d>v.R)return 0;let b=Math.atan2(dx,dy);if(b<0)b+=2*Math.PI;
@@ -818,7 +825,7 @@ function drawProfile(){
  g.font='500 10.5px "JetBrains Mono",monospace';g.fillStyle='#8c8c8c';g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;
  for(let i=0;i<=3;i++){const e=lo+(hi-lo)*i/3,y=Y(e);g.beginPath();g.moveTo(pl,y);g.lineTo(W-pr,y);g.stroke();g.fillText(imp()?Math.round(e*3.28084)+'′':Math.round(e)+'m',2,y+4)}
  g.fillText('0',pl,H-6);const dl=fD(R.D);g.fillText(dl,W-pr-g.measureText(dl).width,H-6);
- if(S.canopy>0){g.beginPath();g.moveTo(X(0),Y(rows[0].g));rows.forEach(r=>g.lineTo(X(r.d),Y(r.top)));for(let i=rows.length-1;i>=0;i--)g.lineTo(X(rows[i].d),Y(rows[i].g));g.closePath();const hp=document.createElement('canvas');hp.width=hp.height=6;const hg=hp.getContext('2d');hg.strokeStyle='rgba(255,255,255,.45)';hg.beginPath();hg.moveTo(0,6);hg.lineTo(6,0);hg.stroke();g.fillStyle=g.createPattern(hp,'repeat');g.fill()}
+ if(rows.some(r=>r.top>r.g+.5)){g.beginPath();g.moveTo(X(0),Y(rows[0].g));rows.forEach(r=>g.lineTo(X(r.d),Y(r.top)));for(let i=rows.length-1;i>=0;i--)g.lineTo(X(rows[i].d),Y(rows[i].g));g.closePath();const hp=document.createElement('canvas');hp.width=hp.height=6;const hg=hp.getContext('2d');hg.strokeStyle='rgba(255,255,255,.45)';hg.beginPath();hg.moveTo(0,6);hg.lineTo(6,0);hg.stroke();g.fillStyle=g.createPattern(hp,'repeat');g.fill()}
  g.beginPath();g.moveTo(X(0),H-pb);rows.forEach(r=>g.lineTo(X(r.d),Y(r.g)));g.lineTo(X(R.D),H-pb);g.closePath();
  const gr=g.createLinearGradient(0,pt,0,H-pb);gr.addColorStop(0,'#6a6a6a');gr.addColorStop(1,'#1a1a1a');g.fillStyle=gr;g.fill();
  g.setLineDash([4,4]);g.strokeStyle='rgba(255,255,255,.75)';g.beginPath();rows.forEach((r,i)=>{const y=Y(r.los-.6*r.f1);i?g.lineTo(X(r.d),y):g.moveTo(X(r.d),y)});g.stroke();
@@ -867,12 +874,13 @@ $('#bSet').onclick=()=>{closePS();fillSet();mods.set.classList.add('on')};
 document.querySelectorAll('.modal').forEach(m=>{m.onclick=e=>{if(e.target===m||e.target.hasAttribute('data-close')){m.classList.remove('on');render()}}});
 $('#sPre').innerHTML=Object.keys(PRESETS).map(k=>`<option>${k}</option>`).join('');
 function fillSet(){$('#sReg').value=['906.875','869.525','923.875'].includes(String(S.freq))?String(S.freq):'906.875';$('#sPre').value=S.preset;$('#sUnit').value=S.units;
- $('#sRx').value=hOut(S.rxH);$('#sCan').value=S.canopy;$('#vCan').textContent=fH(S.canopy);
+ $('#sRx').value=hOut(S.rxH);$('#sBld').checked=S.bld!==false;$('#sCan').value=S.canopy;$('#vCan').textContent=fH(S.canopy);
  document.querySelectorAll('.uH').forEach(e=>e.textContent=imp()?'ft':'m')}
 $('#sReg').onchange=e=>{S.freq=+e.target.value;save()};
 $('#sPre').onchange=e=>{S.preset=e.target.value;save()};
 $('#sUnit').onchange=e=>{S.units=e.target.value;save();fillSet()};
 $('#sRx').onchange=e=>{const v=parseFloat(e.target.value);if(v>=0){S.rxH=hIn(v);save()}};
+$('#sBld').onchange=e=>{S.bld=e.target.checked;save();toast(S.bld?'Buildings on: applies next time you move':'Buildings off: applies next time you move')};
 $('#sCan').oninput=e=>{S.canopy=+e.target.value;$('#vCan').textContent=fH(S.canopy);save()};
 function dl(name,type,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 $('#bExpJ').onclick=()=>dl('mast-plan.json','application/json',JSON.stringify({app:'mast',v:1,settings:S,nodes},null,1));
@@ -893,7 +901,7 @@ async function openPOV(o,h,look,quiet){
  $('#povName').textContent=o.tmp?(o.name==='Map point'?'Test site':o.name):o.name;$('#povSub').textContent='';$('#povLm').textContent='';$('#povChips').innerHTML='';povProg(0,'Loading terrain…');
  const R=Math.min(Math.max(S.radius,3000),20000),z=zFor(R),[s,w,n,e]=bboxAround(o.lat,o.lon,R),cl=Math.cos(rad(o.lat));
  // every network request fires at once: 3D engine, imagery, landmarks, terrain
- const pSky=loadSky(),pThree=loadThree().then(()=>true,()=>false),pImg=povImagery({s,w,n,e,R,cl}),pLm=fetchLandmarks(s,w,n,e).catch(()=>null);
+ BG=null;BGv++;const pBld=S.bld!==false?fetchBuildings(o.lat,o.lon,BLD_R).catch(()=>null):Promise.resolve(false),pSky=loadSky(),pThree=loadThree().then(()=>true,()=>false),pImg=povImagery({s,w,n,e,R,cl}),pLm=fetchLandmarks(s,w,n,e).catch(()=>null);
  let er,warn;try{er=await ensure(s,w,n,e,z,p=>povProg(.02+p*.4));warn=elevOK(er)}catch(err){closePOV();if(!elevFail(err))toast('View area too large');return}
  if(!POV.on)return;
  Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl,look,tint:true,yaw:keepYaw,pitch:keepPitch,fov:60,quiet:!!quiet,beacons:[],lm:null,lmG:null,lmRects:[],photo:null,fresh:undefined,ar:false,spG:null,netG:null,mkG:null,marks:[],netSeg:[],covA:null});
@@ -911,7 +919,7 @@ async function openPOV(o,h,look,quiet){
  povProg(.93,'Building 3D view…');POV.skyImg=await pSky;
  if(!await pThree){toast('Could not load the 3D engine');closePOV();return}
  if(!POV.on)return;
- povScene();netTo3D();spots=[];BUILD.fix=null;BUILD.last=null;POV.buildSeg=[];if(BUILD.on)buildScene();povSub();$('#povLoad').style.display='none';if(!S.tipped){S.tipped=1;save();setTimeout(()=>toast('Drag to look · pinch to zoom · double-tap the ground to go there',6000),600)}if(warn)toast(warn,6000);
+ povScene();netTo3D();spots=[];pBld.then(list=>{if(list!==false)bldLoad(list,o)});BUILD.fix=null;BUILD.last=null;POV.buildSeg=[];if(BUILD.on)buildScene();povSub();$('#povLoad').style.display='none';if(!S.tipped){S.tipped=1;save();setTimeout(()=>toast('Drag to look · pinch to zoom · double-tap the ground to go there',6000),600)}if(warn)toast(warn,6000);
  $('#povLm').textContent='Finding landmarks…';
  pLm.then(list=>{if(!POV.on||POV.o!==o)return;if(list)povLandmarks(list);else $('#povLm').textContent='Landmarks unavailable right now'})}
 function povSub(){if(typeof hsDraw==='function')hsDraw();$('#povSub').textContent=`${fH(POV.h)} AGL · ${fH(POV.e0)} ground · `+(POV.mode==='fresh'&&POV.fresh?'Sat '+passLabel(POV.fresh.p):`${fD(POV.R)} view`);$('#povH').textContent=fH(BUILD.on?BUILD.h:POV.h)}
@@ -1148,7 +1156,7 @@ function povScene(){
  const lk=POV.look?POV.beacons.find(b=>b.ref===POV.look):POV.quiet?null:POV.beacons[0];if(lk)povLookAt(lk);
  POV.dirty=true;requestAnimationFrame(povLoop)}
 function povLos(t){const{o,h,z}=POV,D=dist(o,t),n=Math.max(60,Math.min(400,D/15|0)),L=lam(),k2=2*S.k*RE,hA=elev(o.lat,o.lon,z)+h,hB=elev(t.lat,t.lon,z)+t.h;let worst=Infinity;
- for(let i=1;i<n;i++){const f=i/n,d1=D*f,d2=D-d1,ter=elev(o.lat+(t.lat-o.lat)*f,o.lon+(t.lon-o.lon)*f,z)+d1*d2/k2+((d1>60&&d2>60)?S.canopy:0),r=(hA+(hB-hA)*f-ter)/Math.sqrt(L*d1*d2/D);if(r<worst)worst=r}
+ for(let i=1;i<n;i++){const f=i/n,d1=D*f,d2=D-d1,ter=elev(o.lat+(t.lat-o.lat)*f,o.lon+(t.lon-o.lon)*f,z)+d1*d2/k2+clut(o.lat+(t.lat-o.lat)*f,o.lon+(t.lon-o.lon)*f,Math.min(d1,d2)),r=(hA+(hB-hA)*f-ter)/Math.sqrt(L*d1*d2/D);if(r<worst)worst=r}
  return worst}
 function labelTex(text,st){const c=document.createElement('canvas'),g=c.getContext('2d'),f='600 30px "Barlow Condensed",Inter,sans-serif';text=text.toUpperCase();g.font=f;const w=Math.ceil(g.measureText(text).width+text.length*2.4)+64;c.width=w;c.height=52;
  g.font=f;if('letterSpacing' in g)g.letterSpacing='2.4px';g.fillStyle=st==='good'?'#fff':'rgba(0,0,0,.88)';g.fillRect(0,0,w,52);g.strokeStyle=st==='bad'?'#8c8c8c':'#fff';g.lineWidth=3;if(st==='bad')g.setLineDash([7,5]);g.strokeRect(1.5,1.5,w-3,49);g.setLineDash([]);
@@ -1296,7 +1304,7 @@ Q('#povH').onclick=()=>{if(!POV.cam)return;if(BUILD.on){buildType();return}setDo
 
 /* ----- this spot ----- */
 Q('#povInfo').onclick=()=>{if(!POV.o||!POV.scene)return;setDock(null);
- openPS(POV.o.name,()=>{const o=POV.o;return `<div class="g3"><div class="stat"><span>Ground</span><b>${fH(POV.e0)}</b></div><div class="stat"><span>Antenna</span><b>${fH(POV.h)}</b></div><div class="stat"><span>Can see</span><b>${POV.covA!=null?fA(POV.covA):'—'}</b></div></div>
+ openPS(POV.o.name,()=>{const o=POV.o;return `<div class="g3"><div class="stat"><span>Ground</span><b>${fH(POV.e0)}</b></div><div class="stat"><span>Antenna</span><b>${fH(POV.h)}</b></div><div class="stat"><span>Can see</span><b>${POV.covA!=null?fA(POV.covA):'—'}</b></div></div>${POV.bldN?`<p class="note">${POV.bldN.toLocaleString()} buildings mapped within ${fD(BLD_R)} (${POV.bldReal.toLocaleString()} with real heights; the rest estimated by type) · © OpenStreetMap</p>`:''}
   <span class="lbl">360° horizon from here</span><div class="prof" style="height:120px;margin-top:0"><canvas id="hzc"></canvas></div><p class="note" id="hzn" style="margin-top:0"></p>
   <p class="note mono">${o.lat.toFixed(5)}, ${o.lon.toFixed(5)}</p>
   <div class="row" style="margin-top:10px"><button class="btn sm p" id="iSave">Save as a node</button><button class="btn sm" id="iCopy">Copy coordinates</button></div>`},
@@ -1411,6 +1419,33 @@ on2('#dkNet',()=>NET?showNet():openNet());
 on2('#dkSpot',openSpot);
 on2('#dkNodes',openNodes);
 on2('#arAlign',arAlignSheet);
+/* ================= buildings: OpenStreetMap footprints with real or estimated heights ================= */
+const BLD_R=2500;const bldCache=new Map();
+function bldHeight(t){const p=s=>{if(!s)return NaN;const m=String(s).match(/([\d.]+)\s*(m|ft|'|feet)?/i);if(!m)return NaN;let v=+m[1];if(/ft|'|feet/i.test(m[2]||''))v*=.3048;return v};
+ const h=p(t.height);if(isFinite(h)&&h>0)return Math.min(h,250);const lv=parseFloat(t['building:levels']),rl=parseFloat(t['roof:levels'])||0;if(isFinite(lv)&&lv>0)return Math.min(250,(lv+rl*.5)*3.1+1.5);
+ return {garage:3.5,garages:3.5,shed:3,roof:4,carport:3,hut:3,cabin:5,house:7.5,detached:7.5,semidetached_house:8,residential:8,terrace:9,apartments:13,dormitory:13,hotel:16,commercial:9,retail:7,supermarket:8,industrial:9,warehouse:9,manufacture:10,office:12,school:9,university:14,hospital:18,church:16,chapel:10,cathedral:30,civic:10,public:10,barn:8,farm_auxiliary:6,greenhouse:4,stable:5,silo:18,water_tower:30,service:4,parking:8,stadium:20,grandstand:12}[t.building]||7}
+async function fetchBuildings(lat,lon,r){const key=lat.toFixed(3)+','+lon.toFixed(3);if(bldCache.has(key))return bldCache.get(key);
+ const q=`[out:json][timeout:25];way["building"](around:${r},${lat.toFixed(6)},${lon.toFixed(6)});out tags geom qt;`;
+ for(const url of OVP){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);const res=await fetch(url,{method:'POST',body:new URLSearchParams({data:q}),signal:ac.signal});clearTimeout(to);if(!res.ok)continue;
+  const j=await res.json(),list=[];for(const el of j.elements||[]){if(!el.geometry||el.geometry.length<4)continue;const t=el.tags||{};if(t.building==='no')continue;list.push({h:bldHeight(t),real:!!(t.height||t['building:levels']),pts:el.geometry.map(g=>[g.lat,g.lon])})}
+  bldCache.set(key,list);return list}catch(e){}}return null}
+function bldGrid(list,o){const[s,w,n,e]=bboxAround(o.lat,o.lon,BLD_R),W=1250,H=1250,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.globalCompositeOperation='lighten';
+ for(const b of list){const v=Math.max(1,Math.min(255,Math.round(b.h)));g.fillStyle=`rgb(${v},${v},${v})`;g.beginPath();b.pts.forEach(([la,lo],i)=>{const x=(lo-w)/(e-w)*W,y=(n-la)/(n-s)*H;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill()}
+ const id=g.getImageData(0,0,W,H).data,data=new Uint8Array(W*H);for(let i=0;i<data.length;i++)data[i]=id[i*4];return {s,w,n,e,W,H,data}}
+function bldMesh(list){const T=THREE,{o,e0,cl}=POV,k2=2*S.k*RE,pos=[],idx=[];let vi=0;
+ for(const b of list){let pts=b.pts;const L=pts.length;if(L>3&&pts[0][0]===pts[L-1][0]&&pts[0][1]===pts[L-1][1])pts=pts.slice(0,-1);if(pts.length<3)continue;
+  let cla=0,clo=0;for(const p of pts){cla+=p[0];clo+=p[1]}cla/=pts.length;clo/=pts.length;const d=dist(o,{lat:cla,lon:clo});if(d>POV.R)continue;
+  const gnd=elev(cla,clo,POV.z)-e0-d*d/k2-1.5,top=gnd+1.5+b.h,xy=pts.map(([la,lo])=>[(lo-o.lon)*111320*cl,-(la-o.lat)*111320]);
+  for(let i=0;i<xy.length;i++){const[x1,z1]=xy[i],[x2,z2]=xy[(i+1)%xy.length];pos.push(x1,gnd,z1,x2,gnd,z2,x2,top,z2,x1,top,z1);idx.push(vi,vi+1,vi+2,vi,vi+2,vi+3);vi+=4}
+  let tri=[];try{tri=T.ShapeUtils.triangulateShape(xy.map(([x,z])=>new T.Vector2(x,z)),[])}catch(e){}
+  const rb=vi;for(const[x,z] of xy){pos.push(x,top,z);vi++}for(const t of tri)idx.push(rb+t[0],rb+t[1],rb+t[2])}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(vi>65535?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1));geo.computeVertexNormals();
+ const m=new T.Mesh(geo,new T.MeshPhongMaterial({color:0xa4a4a8,emissive:0x1a1a1c,shininess:0,flatShading:true,side:T.DoubleSide}));return m}
+function bldLoad(list,o){if(!POV.on||POV.o!==o)return;if(!list){if(S.bld!==false)toast('Buildings unavailable right now; terrain only');return}
+ BG=bldGrid(list,o);BGv++;POV.bldN=list.length;POV.bldReal=list.filter(b=>b.real).length;
+ if(POV.scene){if(POV.bldMesh)POV.scene.remove(POV.bldMesh);POV.bldMesh=bldMesh(list);POV.scene.add(POV.bldMesh)}
+ povTint();povBeacons();POV.dirty=true}
+
 /* ================= BUILD mode: place objects one hop at a time ================= */
 const BTYPES=[{n:'Handheld',h:1.5,r:0,d:'Person on foot'},{n:'Rooftop node',h:7.6,r:1,d:'House or garage roof'},{n:'Repeater mast',h:10,r:1,d:'Pole or short mast'},{n:'Tall mast',h:18,r:1,d:'Guyed mast or tree'},{n:'Tower',h:30,r:2,d:'Tower site, high power'}];
 const BUILD={on:false,type:S.build?.type??2,h:S.build?.h??10,placed:[],fix:null,cand:null,links:[],last:null,lt:0,grp:null,lab:null,labKey:''};
@@ -1431,7 +1466,7 @@ function buildScene(){if(!POV.scene)return;buildClear();const T=THREE,g=new T.Gr
  const tip=new T.Mesh(new T.SphereGeometry(1,16,12),new T.MeshBasicMaterial({color:0xf0612a,depthTest:false}));tip.renderOrder=12;
  g.add(mast,ring,tip);g.visible=false;BUILD.grp=g;BUILD.mast=mast;BUILD.ring=ring;BUILD.tip=tip;POV.scene.add(g)}
 function bLosQ(a,ha,b,hb){const z=POV.z,D=dist(a,b),n=Math.max(40,Math.min(260,D/20|0)),L=lam(),k2=2*S.k*RE,A0=elev(a.lat,a.lon,z)+ha,B0=elev(b.lat,b.lon,z)+hb;let w=Infinity;
- for(let i=1;i<n;i++){const f=i/n,d1=D*f,d2=D-d1,t=elev(a.lat+(b.lat-a.lat)*f,a.lon+(b.lon-a.lon)*f,z)+d1*d2/k2+((d1>60&&d2>60)?S.canopy:0),r=(A0+(B0-A0)*f-t)/Math.sqrt(L*d1*d2/D);if(r<w)w=r}return w}
+ for(let i=1;i<n;i++){const f=i/n,d1=D*f,d2=D-d1,t=elev(a.lat+(b.lat-a.lat)*f,a.lon+(b.lon-a.lon)*f,z)+d1*d2/k2+clut(a.lat+(b.lat-a.lat)*f,a.lon+(b.lon-a.lon)*f,Math.min(d1,d2)),r=(A0+(B0-A0)*f-t)/Math.sqrt(L*d1*d2/D);if(r<w)w=r}return w}
 function buildTick(){if(!BUILD.on||!POV.scene)return;if(!BUILD.grp)buildScene();
  const r=POV.rng;BUILD.cand=r&&!r.sky&&!r.far?{lat:r.lat,lon:r.lon}:null;const t=bTarget(),g=BUILD.grp,el=$('#povRead');
  if(!t){if(g.visible){g.visible=false;POV.dirty=true}POV.buildSeg=[];el.classList.add('miss');el.innerHTML=`<b>Aim at the ground</b><small>or tap a spot to place it there</small>`;return}
@@ -1502,12 +1537,12 @@ const fR=d=>imp()?(d<400?Math.round(d*1.0936)+' yd':fD(d)):(d<1000?Math.round(d)
 const CMP=b=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(b/22.5)%16];
 function rangeAt(){if(!POV.cam||!POV.o)return null;
  const dir=new THREE.Vector3(0,0,-1).applyQuaternion(POV.cam.quaternion),{o,cl,e0,z}=POV,k2=2*S.k*RE,maxT=POV.R*.97;
- const above=t=>{const x=dir.x*t,zz=dir.z*t,lat=o.lat-zz/111320,lon=o.lon+x/(111320*cl);return POV.h+dir.y*t-(elev(lat,lon,z)-e0-(x*x+zz*zz)/k2)};
+ const above=t=>{const x=dir.x*t,zz=dir.z*t,lat=o.lat-zz/111320,lon=o.lon+x/(111320*cl);const dd=Math.hypot(x,zz);return POV.h+dir.y*t-(elev(lat,lon,z)+(dd>12?bldAt(lat,lon):0)-e0-(x*x+zz*zz)/k2)};
  if(dir.y>.35)return {sky:1};
  let t=1.5,hit=null;
  while(t<maxT){const nt=Math.min(maxT,t*1.01+1.2);if(above(nt)<0){let lo=t,hi=nt;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(above(m)<0)hi=m;else lo=m}hit=hi;break}if(nt>=maxT)break;t=nt}
  if(hit==null)return dir.y>0?{sky:1}:{far:1};
- const x=dir.x*hit,zz=dir.z*hit,lat=o.lat-zz/111320,lon=o.lon+x/(111320*cl),d=Math.hypot(x,zz),gr=elev(lat,lon,z);
+ const x=dir.x*hit,zz=dir.z*hit,lat=o.lat-zz/111320,lon=o.lon+x/(111320*cl),d=Math.hypot(x,zz),gr=elev(lat,lon,z)+bldAt(lat,lon);
  return {d,slant:hit,lat,lon,gr,brg:(Math.atan2(dir.x,-dir.z)*180/Math.PI+360)%360,vis:POV.v?sampleRay(POV.v,lat,lon):null}}
 function povRange(){const el=$('#povRead'),y=((POV.yaw*180/Math.PI)%360+360)%360,p=POV.pitch*180/Math.PI,zm=(60/POV.fov).toFixed(1)+'×',r=rangeAt();POV.rng=r;
  const lm=povLmAt(innerWidth/2,innerHeight/2),lmn=lm?`<small class="lmn">${esc(lm.sp.userData.name)}</small>`:'';
