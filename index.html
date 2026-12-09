@@ -325,6 +325,12 @@ body.picking .ps{bottom:var(--sab)}
 @media(max-width:380px){.dock span{font-size:10.5px;letter-spacing:.02em}.pov-side button{width:48px}}
 .modal{z-index:3100}
 /* ===== v4: calm glass, camera-app layout ===== */
+.arbar{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(124px + var(--sab));display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:16px;background:rgba(14,14,16,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 34px rgba(0,0,0,.4);white-space:nowrap}
+.arbar[hidden]{display:none}
+.arbar span{font-size:11.5px;line-height:1.35}.arbar small{color:#aaa;font-size:10.5px}
+.arbar .btn{border-radius:12px;min-height:40px}
+.arhint{position:absolute;z-index:2;left:0;right:0;bottom:calc(186px + var(--sab));text-align:center;font-size:11px;color:#eee;text-shadow:0 1px 3px #000;margin:0;display:none}
+.arbar:not([hidden])~.arhint{display:block}
 :root{--glass:rgba(12,12,14,.52);--glass2:rgba(14,14,16,.86);--hair:rgba(255,255,255,.12);--rad:16px}
 .pov::after{background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.42) 100%)}
 .pov-top{top:calc(12px + var(--sat));left:12px;right:12px;gap:8px;align-items:stretch}
@@ -425,6 +431,8 @@ body.picking .ps{bottom:calc(8px + var(--sab))}
  <div class="pov-cross"></div>
  <div class="pov-read mono" id="povRead"></div>
  <div class="pov-tap" id="povTap" hidden></div>
+ <div class="arbar" id="arBar" hidden><span class="mono" id="arAcc"></span><button class="btn sm p" id="arAlign">Align</button></div>
+ <p class="arhint mono" id="arHint">Drag to line up the view with what you see</p>
  <div class="hs" aria-label="Antenna height"><button class="hs-v mono" id="povH" aria-label="Antenna height presets"></button><div class="hs-tr" id="hsTr" role="slider" aria-label="Drag to change antenna height"><i id="hsFill"></i><b id="hsTh"></b></div><span class="hs-l">Antenna</span></div>
  <div hidden><div id="povLm"></div><div id="povChips"></div></div>
  <div class="pov-bot">
@@ -915,18 +923,49 @@ function povDeclutter(){
   v.copy(sp.position).project(POV.cam);if(v.z>1||Math.abs(v.x)>1.3||Math.abs(v.y)>1.3){sp.visible=false;continue}
   const x=(v.x+1)/2*Ww,y=(1-v.y)/2*Hh,hp=sp.scale.y*f,wp=sp.scale.x*f,r={l:x-wp/2,r:x+wp/2,t:y-hp,b:y-hp*.38,sp};
   const hit=taken.some(q=>r.l<q.r&&r.r>q.l&&r.t<q.b&&r.b>q.t);sp.visible=!hit;if(!hit){taken.push(r);POV.lmRects.push(r)}}}
-/* AR: aim the POV with the phone's compass and tilt (portrait). No API; needs a device with sensors. */
-let arH=null,arA=null;
+/* AR: aim the POV with the phone's compass and tilt, any orientation.
+   Calibration = declination (auto) + user offset (drag to line up, or Align to a known target). Saved per device. */
+let arH=null,arA=null,arBuf=[],arSaveT=0,arAcc=null;
+function magDecl(lat,lon){ // rough magnetic declination for the contiguous US (deg, east +); outside: 0
+ if(lat<24||lat>50||lon<-125||lon>-66)return 0;return -0.603*(lon+96.1)}
+function arCal(){if(!S.arCal)S.arCal={h:0,p:0};return S.arCal}
+function arSave(){clearTimeout(arSaveT);arSaveT=setTimeout(save,400)}
+function sunPos(lat,lon,d=new Date()){ // NOAA-style approximation, degrees
+ const jd=d/864e5+2440587.5,n=jd-2451545,L=(280.46+.9856474*n)%360,g=rad((357.528+.9856003*n)%360),lam=rad(L+1.915*Math.sin(g)+.02*Math.sin(2*g)),eps=rad(23.439-4e-7*n);
+ const ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam)),dec=Math.asin(Math.sin(eps)*Math.sin(lam)),gmst=(18.697374558+24.06570982441908*n)%24,ha=rad(gmst*15+lon)-ra,la=rad(lat);
+ const el=Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha)),az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(la)-Math.sin(la)*Math.cos(ha));
+ return {az:(az*180/Math.PI+360)%360,el:el*180/Math.PI}}
+function arRawFrom(e){ // heading/pitch (deg) of the phone's back camera, before calibration
+ if(e.beta==null||e.gamma==null)return null;const b=rad(e.beta),g=rad(e.gamma),pitch=Math.asin(Math.max(-1,Math.min(1,-Math.cos(b)*Math.cos(g))))*180/Math.PI;let hd=null;
+ if(e.webkitCompassHeading!=null){hd=e.webkitCompassHeading;const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;hd=(hd+so+360)%360;arAcc=e.webkitCompassAccuracy}
+ else if(e.absolute&&e.alpha!=null){const a=rad(e.alpha),x=-Math.cos(a)*Math.sin(g)-Math.sin(a)*Math.cos(g)*Math.sin(b),y=-Math.sin(a)*Math.sin(g)+Math.cos(a)*Math.cos(g)*Math.sin(b);hd=(Math.atan2(x,y)*180/Math.PI+360)%360;arAcc=null}
+ if(hd==null)return null;return {h:(hd+magDecl(POV.o.lat,POV.o.lon)+360)%360,p:pitch}}
+function arRawAvg(){if(!arBuf.length)return null;let sx=0,sy=0,sp=0;for(const r of arBuf){sx+=Math.sin(rad(r.h));sy+=Math.cos(rad(r.h));sp+=r.p}return {h:(Math.atan2(sx,sy)*180/Math.PI+360)%360,p:sp/arBuf.length}}
 async function arOn(){
  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){toast('Motion access was denied');return}}}catch(e){toast('Motion sensors not available');return}
- let got=false;POV.ar=true;$('#dkAR').setAttribute('aria-pressed','true');
- arH=e=>{let hd=null;if(e.webkitCompassHeading!=null)hd=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)hd=360-e.alpha;if(hd==null||e.beta==null)return;got=true;
-  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;hd=(hd+so+360)%360;
-  const ty=rad(hd);let d=ty-POV.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));POV.yaw+=d*.25;
-  const tp=Math.max(-1.4,Math.min(1.4,rad(e.beta-90)));POV.pitch+=(tp-POV.pitch)*.25;POV.dirty=true};
+ let got=false,absSeen=false;POV.ar=true;arBuf=[];$('#dkAR').setAttribute('aria-pressed','true');$('#arBar').hidden=false;arBarUp();
+ arH=e=>{if(e.type==='deviceorientationabsolute')absSeen=true;else if(absSeen&&e.webkitCompassHeading==null)return;
+  const r=arRawFrom(e);if(!r)return;got=true;arBuf.push(r);if(arBuf.length>12)arBuf.shift();
+  const c=arCal(),ty=rad(r.h+c.h),tp=Math.max(-1.4,Math.min(1.4,rad(r.p+c.p)));let d=ty-POV.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));
+  const k=Math.abs(d)>.2?.35:.14;POV.yaw+=d*k;POV.pitch+=(tp-POV.pitch)*.18;POV.dirty=true;if(Math.random()<.1)arBarUp()};
  addEventListener('deviceorientationabsolute',arH);addEventListener('deviceorientation',arH);
- toast('AR on: hold your phone up and turn');setTimeout(()=>{if(POV.ar&&!got){arOff();toast('No compass found on this device')}},2000)}
-function arOff(){if(arH){removeEventListener('deviceorientationabsolute',arH);removeEventListener('deviceorientation',arH);arH=null}POV.ar=false;const b=$('#dkAR');if(b)b.setAttribute('aria-pressed','false')}
+ if(!S.arTip){S.arTip=1;save();toast('AR on. If the view doesn’t match reality, drag to line it up or tap Align.',6000)}else toast('AR on: hold your phone up and turn');
+ setTimeout(()=>{if(POV.ar&&!got){arOff();toast('No compass found on this device')}},2000)}
+function arOff(){if(arH){removeEventListener('deviceorientationabsolute',arH);removeEventListener('deviceorientation',arH);arH=null}POV.ar=false;const b=$('#dkAR');if(b)b.setAttribute('aria-pressed','false');const bar=$('#arBar');if(bar)bar.hidden=true}
+function arBarUp(){const c=arCal(),dc=POV.o?magDecl(POV.o.lat,POV.o.lon):0,el=$('#arAcc');if(!el)return;
+ const acc=arAcc!=null&&arAcc>=0?(arAcc>15?`<b class="lk-bad">Compass ±${Math.round(arAcc)}°</b> wave phone in a figure-8`:`Compass ±${Math.round(arAcc)}°`):'Compass';
+ el.innerHTML=`${acc}<br><small>offset ${c.h>=0?'+':''}${c.h.toFixed(1)}° · tilt ${c.p>=0?'+':''}${c.p.toFixed(1)}°${dc?` · decl ${dc.toFixed(0)}°`:''}</small>`}
+function arAlignSheet(){if(!POV.ar)return;
+ const items=[];const s=sunPos(POV.o.lat,POV.o.lon);if(s.el>-1)items.push({name:'The sun',sub:`${Math.round(s.az)}° · ${s.el.toFixed(1)}° up`,brg:s.az,pitch:s.el,sun:1});
+ for(const b of POV.beacons||[])items.push({name:b.ref.tmp?'Handheld':b.ref.name,sub:'Node · '+fD(b.d),brg:b.brg,pitch:b.pitch*180/Math.PI});
+ for(const sp of POV.lm||[]){const u=sp.userData,p=sp.position;items.push({name:u.name,sub:({peak:'Peak',town:'Town',tower:'Tower',lake:'Water',spot:'Spot',site:'Site',mark:'Mark'}[u.k]||'')+' · '+fD(u.d),brg:(Math.atan2(p.x,-p.z)*180/Math.PI+360)%360,pitch:Math.atan2(p.y-POV.h,Math.hypot(p.x,p.z))*180/Math.PI})}
+ items.sort((a,b)=>(b.sun||0)-(a.sun||0));
+ openPS('Align AR',()=>`<p class="note" style="font-size:14px;margin-top:0">1. Point the crosshair at something real you can see clearly: a peak, tower, node or the sun.<br>2. Hold steady and tap it below.</p>
+  ${items.length?items.slice(0,24).map((it,i)=>`<div class="site"><span class="t"><b>${esc(it.name)}</b><small>${esc(it.sub)}</small></span><button class="btn sm p" data-al="${i}">Use this</button></div>`).join(''):'<p class="note">Nothing labeled in view yet. Use drag to line up instead.</p>'}
+  <div class="row" style="margin-top:12px"><button class="btn sm d" id="arRst">Reset calibration</button></div>`,
+  ()=>{document.querySelectorAll('#psB [data-al]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.al],r=arRawAvg();if(!r){toast('Hold the phone up first');return}
+    const c=arCal();c.h=((it.brg-r.h+540)%360)-180;c.p=Math.max(-20,Math.min(20,it.pitch-r.p));save();arBarUp();closePS();toast('AR aligned to '+it.name)});
+   on2('#arRst',()=>{S.arCal={h:0,p:0};save();arBarUp();toast('Calibration reset')})})}
 function povLmAt(x,y){return (POV.lmRects||[]).find(r=>x>=r.l&&x<=r.r&&y>=r.t-6&&y<=r.b+6)}
 
 function sunsetAz(lat){const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),dec=-23.44*Math.cos(2*Math.PI/365*(doy+10));
@@ -1073,8 +1112,9 @@ function povPick(x,y){
   if(ptrs.size===1)drag={moved:0};else{drag=null;const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),fov:POV.fov}}});
  gl.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(ptrs.size>=2&&pinch){const[a,b]=[...ptrs.values()];POV.fov=Math.min(80,Math.max(5,pinch.fov*pinch.d/Math.max(20,Math.hypot(a.x-b.x,a.y-b.y))));POV.dirty=true;return}
-  if(drag&&!POV.ar){drag.moved+=Math.abs(dx)+Math.abs(dy);const k=rad(POV.fov)/innerHeight;POV.yaw-=dx*k;POV.pitch=Math.max(-1.4,Math.min(1.4,POV.pitch+dy*k));POV.dirty=true}});
- const up=e=>{if(POV.ar){ptrs.delete(e.pointerId);drag=null;return}ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&drag.moved<6&&e.type==='pointerup'&&POV.mesh)povPick(e.clientX,e.clientY);drag=null};
+  if(drag&&!POV.ar){drag.moved+=Math.abs(dx)+Math.abs(dy);const k=rad(POV.fov)/innerHeight;POV.yaw-=dx*k;POV.pitch=Math.max(-1.4,Math.min(1.4,POV.pitch+dy*k));POV.dirty=true}
+  else if(drag&&POV.ar){const k=POV.fov/innerHeight,c=arCal();c.h-=dx*k;c.p=Math.max(-20,Math.min(20,c.p+dy*k));POV.yaw-=rad(dx*k);POV.pitch+=rad(dy*k);POV.dirty=true;arSave();arBarUp()}});
+ const up=e=>{if(POV.ar){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;drag=null;return}ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&drag.moved<6&&e.type==='pointerup'&&POV.mesh)povPick(e.clientX,e.clientY);drag=null};
  gl.addEventListener('pointerup',up);gl.addEventListener('pointercancel',up);
  gl.addEventListener('wheel',e=>{e.preventDefault();POV.fov=Math.min(80,Math.max(5,POV.fov*Math.exp(e.deltaY*.001)));POV.dirty=true},{passive:false});
  addEventListener('keydown',e=>{if(!POV.on)return;const k={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,.03],ArrowDown:[0,-.03]}[e.key];
@@ -1266,6 +1306,7 @@ on2('#dkMove',()=>{showPick()});
 on2('#dkNet',()=>NET?showNet():openNet());
 on2('#dkSpot',openSpot);
 on2('#dkNodes',openNodes);
+on2('#arAlign',arAlignSheet);
 /* ----- glide: fly to a point, then rebuild the view there without the full loading screen ----- */
 function groundAt2D(x,y){if(!POV.mesh)return null;const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),POV.cam);const hit=rc.intersectObject(POV.mesh)[0];
  if(!hit)return null;const p=hit.point;return {lat:POV.o.lat-p.z/111320,lon:POV.o.lon+p.x/(111320*POV.cl)}}
