@@ -12,6 +12,7 @@ MAST is built around a first-person 3D view (POV). You stand somewhere, look aro
 - LiDAR terrain draped with satellite imagery, under a 360° panorama sky turned so its sun sits at today's real sunset direction, with fog settling in the valleys.
 - Ground shaded by how clearly it can see your antenna.
 - Labels for the peaks, towns, towers and lakes you can actually see. Tap any label, or any patch of ground, to stand there or save it as a node.
+- **Satellites** (SATS button): live positions of real satellites drawn in the sky: the ISS and other space stations, the brightest naked-eye satellites, ham radio satellites, GPS, weather and Starlink. Satellites behind terrain are hidden. Bright dots are sunlit, and "visible to the eye" means sunlit while your sky is dark. Tap one for its altitude, speed and distance, or **Follow it**. In AR, point your phone up to find them overhead. Orbits come from CelesTrak (free, no key) and are cached for 6 hours.
 - **Rangefinder**: the crosshair always shows the distance to the ground you're aiming at, plus its bearing, elevation, view angle, whether your antenna can see it, and the name of any landmark under it. Tap the big **LASE** button in the middle of the bottom bar to drop a range mark. Each new mark also shows its distance and elevation change from the previous one.
 - **Moving around**: drag to look, pinch to zoom, and **double-tap any ground to glide there**. Tap once for distance plus Go here / Add node.
 - Drag the antenna slider on the right edge to change height. Tap the number for presets.
@@ -54,6 +55,8 @@ Turn on GitHub Pages (Settings → Pages → Deploy from branch → `main` / roo
 - Esri World Imagery and OpenTopoMap basemaps
 - Sentinel-2 L2A (ESA Copernicus) through Microsoft Planetary Computer: the Fresh satellite layer
 - OpenStreetMap landmarks and building footprints through the public Overpass API
+
+- CelesTrak orbital elements and satellite.js (SGP4) for satellites
 
 None of these services need an API key.
 - Leaflet and three.js, loaded from cdnjs
