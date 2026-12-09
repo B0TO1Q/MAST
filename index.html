@@ -325,6 +325,19 @@ body.picking .ps{bottom:var(--sab)}
 @media(max-width:380px){.dock span{font-size:10.5px;letter-spacing:.02em}.pov-side button{width:48px}}
 .modal{z-index:3100}
 /* ===== v4: calm glass, camera-app layout ===== */
+.modes{display:flex;justify-content:center;gap:4px;margin:0 auto 10px;padding:3px;border-radius:14px;background:rgba(12,12,14,.5);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);width:max-content}
+.modes button{border:0;background:transparent;color:#bbb;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:8px 18px;border-radius:11px;cursor:pointer;min-height:36px}
+.modes button[aria-selected=true]{background:#fff;color:#000}
+#mBuild[aria-selected=true]{background:var(--ember);color:#000}
+.dock[hidden]{display:none!important}
+.dock .shutter.place{border-color:var(--ember)}
+.dock .shutter.place i{background:var(--ember)}
+.dock .shutter.place i::after{width:22px;height:4px;border-radius:2px;background:#000;box-shadow:0 0 0 0 #000;transform:none}
+.dock .shutter.place i::before{content:"";position:absolute;width:4px;height:22px;border-radius:2px;background:#000}
+.dock .shutter.place i{position:relative}
+.pov.building .pov-cross{filter:drop-shadow(0 0 4px var(--ember))}
+.choice{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.choice .big{min-height:64px}
 .arbar{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(124px + var(--sab));display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:16px;background:rgba(14,14,16,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 34px rgba(0,0,0,.4);white-space:nowrap}
 .arbar[hidden]{display:none}
 .arbar span{font-size:11.5px;line-height:1.35}.arbar small{color:#aaa;font-size:10.5px}
@@ -359,7 +372,7 @@ body.picking .ps{bottom:var(--sab)}
 .dock .shutter i{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .12s ease}
 .dock .shutter i::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ember)}
 .dock .shutter:active i{transform:scale(.88)}
-.dock .shutter::after{content:"LASE";position:absolute;bottom:-17px;left:0;right:0;text-align:center;font:600 10px "Barlow Condensed",sans-serif;letter-spacing:.18em;color:#ddd}
+.dock .shutter::after{content:attr(data-l);position:absolute;bottom:-17px;left:0;right:0;text-align:center;font:600 10px "Barlow Condensed",sans-serif;letter-spacing:.18em;color:#ddd}
 .dock .shutter:hover{background:rgba(10,10,12,.62)}
 .pov-tap{border-radius:var(--rad);bottom:calc(124px + var(--sab));background:var(--glass2);border:1px solid var(--hair);padding:12px 14px;box-shadow:0 14px 44px rgba(0,0,0,.5)}
 .pov-tap .btn{border-radius:12px;min-height:44px;width:100%}
@@ -433,15 +446,23 @@ body.picking .ps{bottom:calc(8px + var(--sab))}
  <div class="pov-tap" id="povTap" hidden></div>
  <div class="arbar" id="arBar" hidden><span class="mono" id="arAcc"></span><button class="btn sm p" id="arAlign">Align</button></div>
  <p class="arhint mono" id="arHint">Drag to line up the view with what you see</p>
- <div class="hs" aria-label="Antenna height"><button class="hs-v mono" id="povH" aria-label="Antenna height presets"></button><div class="hs-tr" id="hsTr" role="slider" aria-label="Drag to change antenna height"><i id="hsFill"></i><b id="hsTh"></b></div><span class="hs-l">Antenna</span></div>
+ <div class="hs" aria-label="Antenna height"><button class="hs-v mono" id="povH" aria-label="Antenna height presets"></button><div class="hs-tr" id="hsTr" role="slider" aria-label="Drag to change antenna height"><i id="hsFill"></i><b id="hsTh"></b></div><span class="hs-l" id="hsL">Antenna</span></div>
  <div hidden><div id="povLm"></div><div id="povChips"></div></div>
  <div class="pov-bot">
-  <nav class="dock" aria-label="Tools">
+  <div class="modes" role="tablist" aria-label="Mode"><button id="mView" role="tab" aria-selected="true">View</button><button id="mBuild" role="tab" aria-selected="false">Build</button></div>
+  <nav class="dock" id="dockV" aria-label="View tools">
    <button id="dkMove"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Move</span></button>
    <button id="dkNet"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.3"/><circle cx="12" cy="6" r="2.3"/><circle cx="19" cy="16" r="2.3"/><path d="M6.3 16 10.8 8M13.3 8l4.6 6M7.3 18.2l9.4-1.8"/></svg><span>Network</span></button>
-   <button class="shutter" id="povLase" aria-label="Lase: range and mark the crosshair"><i></i></button>
+   <button class="shutter" id="povLase" data-l="LASE" aria-label="Lase: range and mark the crosshair"><i></i></button>
    <button id="dkSpot"><svg viewBox="0 0 24 24"><path d="m3 20 6-11 4 6 3-4 5 9z"/><path d="M16 3v5M13.5 5.5h5"/></svg><span>Scout</span></button>
    <button id="dkNodes"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span>Nodes</span></button>
+  </nav>
+  <nav class="dock" id="dockB" aria-label="Build tools" hidden>
+   <button id="bType"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 21h8M12 3 7 21M12 3l5 18"/><path d="M8.5 5.5a5 5 0 0 0 0 5M15.5 5.5a5 5 0 0 1 0 5"/></svg><span>Type</span></button>
+   <button id="bHere"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span id="bHereL">Here</span></button>
+   <button class="shutter place" id="bPlace" data-l="PLACE" aria-label="Place it"><i></i></button>
+   <button id="bCoords"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span>Coords</span></button>
+   <button id="bUndo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Undo</span></button>
   </nav>
  </div>
 <div class="pov-load" id="povLoad"><div class="h" style="font-size:18px" id="povMsg">Loading…</div><div class="bar"><i id="povBar"></i></div><small style="color:var(--mute)">Drag to look · pinch to zoom · double-tap to go</small></div>
@@ -826,10 +847,10 @@ async function openPOV(o,h,look,quiet){
  povProg(.93,'Building 3D view…');POV.skyImg=await pSky;
  if(!await pThree){toast('Could not load the 3D engine');closePOV();return}
  if(!POV.on)return;
- povScene();netTo3D();spots=[];povSub();$('#povLoad').style.display='none';if(!S.tipped){S.tipped=1;save();setTimeout(()=>toast('Drag to look · pinch to zoom · double-tap the ground to go there',6000),600)}if(warn)toast(warn,6000);
+ povScene();netTo3D();spots=[];BUILD.fix=null;BUILD.last=null;POV.buildSeg=[];if(BUILD.on)buildScene();povSub();$('#povLoad').style.display='none';if(!S.tipped){S.tipped=1;save();setTimeout(()=>toast('Drag to look · pinch to zoom · double-tap the ground to go there',6000),600)}if(warn)toast(warn,6000);
  $('#povLm').textContent='Finding landmarks…';
  pLm.then(list=>{if(!POV.on||POV.o!==o)return;if(list)povLandmarks(list);else $('#povLm').textContent='Landmarks unavailable right now'})}
-function povSub(){if(typeof hsDraw==='function')hsDraw();$('#povSub').textContent=`${fH(POV.h)} AGL · ${fH(POV.e0)} ground · ${fD(POV.R)} view`;$('#povH').textContent=fH(POV.h)}
+function povSub(){if(typeof hsDraw==='function')hsDraw();$('#povSub').textContent=`${fH(POV.h)} AGL · ${fH(POV.e0)} ground · ${fD(POV.R)} view`;$('#povH').textContent=fH(BUILD.on?BUILD.h:POV.h)}
 function closePOV(keep){arOff();POV.on=false;if(!keep)$('#pov').hidden=true;clearTimeout(POV.ht);
  if(POV.scene){POV.scene.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material){if(c.material.map)c.material.map.dispose();c.material.dispose()}});POV.scene=null}POV.mesh=null}
 
@@ -1091,10 +1112,11 @@ function povHud(){
  {const x=X(POV.sunAz);if(x>-10&&x<W+10){g.save();g.fillStyle='#f0612a';g.beginPath();g.arc(x,7,4,0,7);g.fill();g.restore()}}
  for(const bc of POV.beacons){const x=X(bc.brg);if(x<-8||x>W+8)continue;g.beginPath();g.moveTo(x-6,1);g.lineTo(x+6,1);g.lineTo(x,10);g.closePath();g.strokeStyle='#fff';g.fillStyle='#fff';if(bc.st==='good')g.fill();else{if(bc.st==='bad')g.setLineDash([2,2]);g.stroke();g.setLineDash([])}}
  g.fillStyle='#f0612a';g.beginPath();g.moveTo(W/2-7,H);g.lineTo(W/2+7,H);g.lineTo(W/2,H-9);g.fill();
- povRange()}
+ povRange();buildTick()}
 let lastTap={t:0,x:0,y:0};
 function povPick(x,y){
  {const now=performance.now();if(now-lastTap.t<330&&Math.hypot(x-lastTap.x,y-lastTap.y)<34){lastTap.t=0;const g2=groundAt2D(x,y);if(g2){$('#povTap').hidden=true;glide(g2.lat,g2.lon)}return}lastTap={t:now,x,y}}
+ if(BUILD.on){const L1=povLmAt(x,y),g2=L1?{lat:L1.sp.userData.lat,lon:L1.sp.userData.lon}:groundAt2D(x,y);if(g2){BUILD.fix=g2;BUILD.last=null;bHereLabel();POV.dirty=true}return}
  {const L1=povLmAt(x,y);if(L1){const u=L1.sp.userData,box=$('#povTap'),G={peak:'Peak',town:'Town',tower:'Tower',lake:'Water',spot:'Better spot',site:'Network site',mark:'Range mark'}[u.k];
   box.innerHTML=`<span><b>${esc(u.name)}</b><br><small style="color:var(--mute)">${G} · ${fD(u.d)} · ${Math.round(u.brg)}° · ${fH(u.gr)}</small></span><button class="btn sm p" id="povGo">Go here</button><button class="btn sm" id="povAdd">Add node</button>${u.k==='mark'?'<button class="btn sm d" id="povClrM">Clear marks</button>':''}`;box.hidden=false;
   on2('#povClrM',()=>{POV.marks=[];drawMarks();box.hidden=true;toast('Marks cleared')});
@@ -1186,7 +1208,7 @@ wireSearch(Q('#pkQ'),Q('#pkRes'),p=>map.setView([p.lat,p.lon],15));
 /* ----- height ----- */
 function povSetH(v){if(!POV.cam)return;POV.h=Math.max(0,Math.min(300,v));POV.cam.position.y=POV.h;hsDraw();if(S.last){S.last.h=POV.h;save()}povSub();POV.dirty=true;
  clearTimeout(POV.ht);POV.ht=setTimeout(()=>{if(POV.on){povTint();povBeacons()}},350)}
-Q('#povH').onclick=()=>{if(!POV.cam)return;setDock(null);
+Q('#povH').onclick=()=>{if(!POV.cam)return;if(BUILD.on){buildType();return}setDock(null);
  openPS('Antenna height',()=>`<p class="note" style="margin-top:0;font-size:14px">How high is the antenna above the ground here?</p><div class="chipset">${[['Handheld',1.5],['Rooftop',7.6],['Mast',10],['Tall mast',18],['Tower',30],['Big tower',60]].map(([l,v])=>`<button class="btn${Math.abs(POV.h-v)<.3?' p':''}" data-h="${v}">${l} · ${fH(v)}</button>`).join('')}</div><p class="note">Or use + and − on the right edge.</p>`,
   ()=>document.querySelectorAll('#psB [data-h]').forEach(b=>b.onclick=()=>{povSetH(+b.dataset.h);closePS()}))};
 
@@ -1290,9 +1312,9 @@ function netTo3D(){if(!POV.scene)return;
  extraLabels('netG',NET.sites.map((x,i)=>here(x)?null:{k:'site',name:i?'S'+i:'★ '+x.name,sub:i?'+'+fA(x.gain):'start',lat:x.lat,lon:x.lon,h:x.h}).filter(Boolean));
  POV.netSeg=NET.links.map(l=>{const a=NET.sites[l.a],b=NET.sites[l.b];return {a:here(a)?new THREE.Vector3(0,POV.h-1.5,0):netPos(a,a.h),b:here(b)?new THREE.Vector3(0,POV.h-1.5,0):netPos(b,b.h),c:l.c}});POV.dirty=true}
 function drawNetOverlay(){const cv=Q('#povNet'),W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
- const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(!POV.netSeg||!POV.netSeg.length||!POV.cam)return;
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const SEGS=(POV.netSeg||[]).concat(POV.buildSeg||[]);if(!SEGS.length||!POV.cam)return;
  const v=new THREE.Vector3();g.lineCap='round';g.lineJoin='round';
- for(const pass of [0,1])for(const sg of POV.netSeg){const pts=[];for(let i=0;i<=32;i++){v.copy(sg.a).lerp(sg.b,i/32).project(POV.cam);pts.push(v.z<1?[(v.x+1)/2*W,(1-v.y)/2*H]:null)}
+ for(const pass of [0,1])for(const sg of SEGS){const pts=[];for(let i=0;i<=32;i++){v.copy(sg.a).lerp(sg.b,i/32).project(POV.cam);pts.push(v.z<1?[(v.x+1)/2*W,(1-v.y)/2*H]:null)}
   g.beginPath();let pen=false;for(const p of pts){if(!p){pen=false;continue}if(pen)g.lineTo(p[0],p[1]);else{g.moveTo(p[0],p[1]);pen=true}}
   if(pass===0){g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=5.5;g.setLineDash([])}else{g.strokeStyle=LQ[sg.c];g.lineWidth=2.4;g.setLineDash(sg.c==='bad'?[2,8]:sg.c==='ok'?[12,7]:[])}
   g.stroke()}g.setLineDash([])}
@@ -1307,21 +1329,89 @@ on2('#dkNet',()=>NET?showNet():openNet());
 on2('#dkSpot',openSpot);
 on2('#dkNodes',openNodes);
 on2('#arAlign',arAlignSheet);
+/* ================= BUILD mode: place objects one hop at a time ================= */
+const BTYPES=[{n:'Handheld',h:1.5,r:0,d:'Person on foot'},{n:'Rooftop node',h:7.6,r:1,d:'House or garage roof'},{n:'Repeater mast',h:10,r:1,d:'Pole or short mast'},{n:'Tall mast',h:18,r:1,d:'Guyed mast or tree'},{n:'Tower',h:30,r:2,d:'Tower site, high power'}];
+const BUILD={on:false,type:S.build?.type??2,h:S.build?.h??10,placed:[],fix:null,cand:null,links:[],last:null,lt:0,grp:null,lab:null,labKey:''};
+function bSave(){S.build={type:BUILD.type,h:BUILD.h};save()}
+function setMode(m){const b=m==='build';if(b===BUILD.on&&Q('#dockB').hidden===!b)return;BUILD.on=b;
+ Q('#mView').setAttribute('aria-selected',!b);Q('#mBuild').setAttribute('aria-selected',b);Q('#dockV').hidden=b;Q('#dockB').hidden=!b;Q('#pov').classList.toggle('building',b);
+ Q('#hsL').textContent=b?'Object':'Antenna';closePS();$('#povTap').hidden=true;
+ if(b){buildScene();if(!S.bTip){S.bTip=1;save();toast('Aim where it goes (or tap the ground), set its height on the right, then tap PLACE.',6500)}}
+ else{buildClear();POV.buildSeg=[]}
+ povSub();hsDraw();bHereLabel();POV.dirty=true}
+Q('#mView').onclick=()=>setMode('view');Q('#mBuild').onclick=()=>setMode('build');
+function bTarget(){return BUILD.fix||BUILD.cand}
+function bPos(t,hAbove){const{o,e0,cl}=POV,d=dist(o,t),k2=2*S.k*RE;return new THREE.Vector3((t.lon-o.lon)*111320*cl,elev(t.lat,t.lon,POV.z)-e0-d*d/k2+hAbove,-(t.lat-o.lat)*111320)}
+function buildClear(){if(BUILD.grp&&POV.scene){POV.scene.remove(BUILD.grp);BUILD.grp.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material){if(c.material.map)c.material.map.dispose();c.material.dispose()}})}BUILD.grp=null;BUILD.labKey='';BUILD.cand=null}
+function buildScene(){if(!POV.scene)return;buildClear();const T=THREE,g=new T.Group();
+ const mast=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,0,0),new T.Vector3(0,1,0)]),new T.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));mast.renderOrder=11;
+ const ring=new T.Mesh(new T.RingGeometry(.8,1,48),new T.MeshBasicMaterial({color:0xf0612a,transparent:true,opacity:.9,depthTest:false,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.renderOrder=11;
+ const tip=new T.Mesh(new T.SphereGeometry(1,16,12),new T.MeshBasicMaterial({color:0xf0612a,depthTest:false}));tip.renderOrder=12;
+ g.add(mast,ring,tip);g.visible=false;BUILD.grp=g;BUILD.mast=mast;BUILD.ring=ring;BUILD.tip=tip;POV.scene.add(g)}
+function bLosQ(a,ha,b,hb){const z=POV.z,D=dist(a,b),n=Math.max(40,Math.min(260,D/20|0)),L=lam(),k2=2*S.k*RE,A0=elev(a.lat,a.lon,z)+ha,B0=elev(b.lat,b.lon,z)+hb;let w=Infinity;
+ for(let i=1;i<n;i++){const f=i/n,d1=D*f,d2=D-d1,t=elev(a.lat+(b.lat-a.lat)*f,a.lon+(b.lon-a.lon)*f,z)+d1*d2/k2+((d1>60&&d2>60)?S.canopy:0),r=(A0+(B0-A0)*f-t)/Math.sqrt(L*d1*d2/D);if(r<w)w=r}return w}
+function buildTick(){if(!BUILD.on||!POV.scene)return;if(!BUILD.grp)buildScene();
+ const r=POV.rng;BUILD.cand=r&&!r.sky&&!r.far?{lat:r.lat,lon:r.lon}:null;const t=bTarget(),g=BUILD.grp,el=$('#povRead');
+ if(!t){if(g.visible){g.visible=false;POV.dirty=true}POV.buildSeg=[];el.classList.add('miss');el.innerHTML=`<b>Aim at the ground</b><small>or tap a spot to place it there</small>`;return}
+ const d=dist(POV.o,t),base=bPos(t,0),top=bPos(t,BUILD.h),sc=Math.max(1.5,d/90);
+ g.visible=true;BUILD.ring.position.copy(base);BUILD.ring.scale.set(sc*4,sc*4,1);BUILD.tip.position.copy(top);BUILD.tip.scale.setScalar(sc*.9);
+ BUILD.mast.geometry.setFromPoints([base,top]);
+ const key=BTYPES[BUILD.type].n+BUILD.h.toFixed(1);if(BUILD.labKey!==key){if(BUILD.lab){g.remove(BUILD.lab);BUILD.lab.material.map.dispose();BUILD.lab.material.dispose()}
+  const lt=lmTex('site',BTYPES[BUILD.type].n,fH(BUILD.h)+' · tap PLACE'),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lt.t,depthTest:false,sizeAttenuation:false,fog:false,transparent:true}));sp.center.set(.5,0);sp.scale.set(.075*lt.a,.075,1);sp.renderOrder=13;g.add(sp);BUILD.lab=sp;BUILD.labKey=key}
+ BUILD.lab.position.copy(top);
+ {const gk=t.lat.toFixed(6)+t.lon.toFixed(6)+BUILD.h;if(BUILD.gk!==gk){BUILD.gk=gk;POV.dirty=true}}
+ // live link preview to nearby nodes (throttled)
+ const now=performance.now(),mv=!BUILD.last||dist(BUILD.last,t)>6||BUILD.last.h!==BUILD.h;
+ if(mv&&now-BUILD.lt>180){BUILD.lt=now;BUILD.last={lat:t.lat,lon:t.lon,h:BUILD.h};const maxL=Math.min(2*S.radius,25000);
+  BUILD.links=nodes.filter(nd=>dist(nd,t)>15&&dist(nd,t)<=maxL&&dist(POV.o,nd)<POV.R*.97).map(nd=>{const q=bLosQ(t,BUILD.h,nd,nd.h);return {nd,q,c:q>=.6?'good':q>=0?'ok':'bad',D:dist(nd,t)}}).sort((a,b)=>a.D-b.D).slice(0,8);
+  POV.buildSeg=BUILD.links.map(l=>({a:top.clone(),b:dist(POV.o,l.nd)<15?new THREE.Vector3(0,POV.h-1.5,0):bPos(l.nd,l.nd.h),c:l.c}))}
+ else if(POV.buildSeg&&POV.buildSeg.length)POV.buildSeg.forEach(sg=>sg.a.copy(top));
+ const gl=BUILD.links.map(l=>`<span class="lk-${l.c}">${{good:'●',ok:'◐',bad:'○'}[l.c]}</span>`).join(' ');
+ el.classList.remove('miss');
+ el.innerHTML=`<b>${fR(d)}</b><small>${fH(elev(t.lat,t.lon,POV.z))} ground · ${BTYPES[BUILD.type].n.toLowerCase()} ${fH(BUILD.h)}${BUILD.fix?' · <span style="color:var(--ember)">pinned</span>':''}</small><small>${nodes.length?(gl?'links '+gl:'no nodes in range'):'first node: no links yet'}</small>`}
+function bHereLabel(){const l=Q('#bHereL');if(l)l.textContent=BUILD.fix?'Aim':'Here'}
+async function buildPlace(){const t=bTarget();if(!t){toast('Aim at the ground, or tap a spot, to place it');return}
+ const ty=BTYPES[BUILD.type],r=RADIOS[ty.r],gr=elev(t.lat,t.lon,POV.z),links=BUILD.links.slice();
+ const nd={id:'n'+Date.now()+Math.random().toString(36).slice(2,6),tag:'R'+seq,name:ty.n+' '+seq,lat:t.lat,lon:t.lon,h:BUILD.h,tx:r.tx,gain:r.gain,loss:r.loss,ground:gr};
+ seq++;nodes.push(nd);BUILD.placed.push(nd.id);BUILD.fix=null;BUILD.last=null;bHereLabel();save();drawNodes();povBeacons();
+ const c=document.querySelector('.pov-cross');c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),250);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}
+ groundAt(nd).then(g=>{if(g!=null){nd.ground=g;save()}});
+ openPS(nd.tag+' placed',()=>`<div class="verdict v-mono"><b>${esc(nd.tag)}</b><small>${esc(ty.n)} · ${fH(nd.h)} up · ${fH(gr)} ground<br><span class="mono" style="font-size:11.5px">${nd.lat.toFixed(5)}, ${nd.lon.toFixed(5)}</span></small></div>
+  ${links.length?`<span class="lbl">Links from here</span>${links.map(l=>`<div class="site"><span class="dot">${esc(l.nd.tag)}</span><span class="t"><b class="lk-${l.c}">${{good:'● Clear',ok:'◐ Partial',bad:'○ Blocked'}[l.c]}</b><small>${esc(l.nd.name)} · ${fD(l.D)}</small></span></div>`).join('')}`:'<p class="note" style="font-size:14px">No other nodes in range yet. Place the next one and the links will show.</p>'}
+  <div class="choice"><button class="big pri" id="bNext"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span><b>Move to next location</b><small>Stand on ${esc(nd.tag)} and place the next one</small></span></button>
+  <button class="big" id="bStop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span><b>Stop for now</b><small>Back to View · ${BUILD.placed.length} placed this session</small></span></button></div>`,
+  ()=>{on2('#bNext',()=>{closePS();if(dist(POV.o,nd)<POV.R*.95)glide(nd.lat,nd.lon,nd.name,nd.h);else standAt(nd,nd.h)});
+   on2('#bStop',()=>{const n=BUILD.placed.length;setMode('view');BUILD.placed=[];toast(n?`Saved ${n} node${n>1?'s':''}. Pick up anytime in Build.`:'Stopped')})})}
+function buildUndo(){const id=BUILD.placed.pop();if(!id){toast('Nothing placed this session');return}const i=nodes.findIndex(x=>x.id===id);if(i<0)return;const nd=nodes.splice(i,1)[0];save();drawNodes();povBeacons();BUILD.last=null;toast('Removed '+nd.tag)}
+function buildType(){openPS('What are you placing?',()=>BTYPES.map((t,i)=>`<button class="big${BUILD.type===i?' pri':''}" data-t="${i}" style="margin-top:8px;min-height:62px"><span><b>${t.n} · ${fH(t.h)}</b><small>${t.d} · ${RADIOS[t.r].n}</small></span></button>`).join(''),
+ ()=>document.querySelectorAll('#psB [data-t]').forEach(b=>b.onclick=()=>{BUILD.type=+b.dataset.t;BUILD.h=BTYPES[BUILD.type].h;bSave();BUILD.last=null;hsDraw();povSub();closePS();POV.dirty=true}))}
+function buildCoords(){const t=bTarget()||POV.o;
+ openPS('Exact location',()=>`<p class="note" style="margin-top:0;font-size:14px">Type or paste coordinates, like <span class="mono">41.59712, -72.89011</span>.</p>
+  <input class="in" id="bLL" value="${t.lat.toFixed(6)}, ${t.lon.toFixed(6)}" inputmode="decimal" autocomplete="off">
+  <div class="row" style="margin-top:12px"><button class="btn p" id="bSetLL">Pin it here</button><button class="btn" id="bMine">Where I’m standing</button></div><p class="note" id="bLLn"></p>`,
+  ()=>{on2('#bMine',()=>{BUILD.fix={lat:POV.o.lat,lon:POV.o.lon};BUILD.last=null;bHereLabel();closePS()});
+   on2('#bSetLL',()=>{const m=Q('#bLL').value.match(/(-?\d+(?:\.\d+)?)[\s,;]+(-?\d+(?:\.\d+)?)/);if(!m){Q('#bLLn').textContent='Couldn’t read that. Use “latitude, longitude”.';return}
+    const p={lat:+m[1],lon:+m[2]};if(Math.abs(p.lat)>90||Math.abs(p.lon)>180){Q('#bLLn').textContent='Those coordinates are out of range.';return}
+    const d=dist(POV.o,p);if(d>POV.R*.95){Q('#bLLn').innerHTML=`That’s ${fD(d)} away, beyond this view. <button class="btn sm" id="bGoLL">Go there</button>`;on2('#bGoLL',()=>standAt(p,POV.h));return}
+    BUILD.fix=p;BUILD.last=null;bHereLabel();closePS();const tg={brg:bearing(POV.o,p),pitch:Math.atan2(elev(p.lat,p.lon,POV.z)-POV.e0-POV.h,Math.max(1,d))};povLookAt(tg)})})}
+on2('#bType',buildType);on2('#bPlace',buildPlace);on2('#bUndo',buildUndo);on2('#bCoords',buildCoords);
+on2('#bHere',()=>{if(BUILD.fix){BUILD.fix=null;toast('Following the crosshair')}else{BUILD.fix={lat:POV.o.lat,lon:POV.o.lon};toast('Pinned to where you’re standing')}BUILD.last=null;bHereLabel();POV.dirty=true});
+
 /* ----- glide: fly to a point, then rebuild the view there without the full loading screen ----- */
 function groundAt2D(x,y){if(!POV.mesh)return null;const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),POV.cam);const hit=rc.intersectObject(POV.mesh)[0];
  if(!hit)return null;const p=hit.point;return {lat:POV.o.lat-p.z/111320,lon:POV.o.lon+p.x/(111320*POV.cl)}}
-function glide(lat,lon,name){if(!POV.scene||POV.gliding)return;const{o,cl,e0}=POV,k2=2*S.k*RE,x=(lon-o.lon)*111320*cl,zz=-(lat-o.lat)*111320,d=Math.hypot(x,zz);
+function glide(lat,lon,name,hh){if(!POV.scene||POV.gliding)return;const{o,cl,e0}=POV,k2=2*S.k*RE,x=(lon-o.lon)*111320*cl,zz=-(lat-o.lat)*111320,d=Math.hypot(x,zz);
  if(d<15)return;if(d>POV.R*.95){standAt({lat,lon,name},POV.h);return}
  POV.gliding=true;const from=POV.cam.position.clone(),to=new THREE.Vector3(x,elev(lat,lon,POV.z)-e0-d*d/k2+POV.h,zz),y0=POV.yaw,ty=Math.atan2(x,-zz);let dy=ty-y0;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
  const p0=POV.pitch,lift=Math.min(d*.12,250),dur=Math.min(1800,700+d*.12),t0=performance.now(),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
  const step=now=>{const t=Math.min(1,(now-t0)/dur),e=ease(t),tq=ease(Math.min(1,t*2.2));POV.yaw=y0+dy*tq;POV.pitch=p0+(-.04-p0)*tq;
   POV.cam.position.lerpVectors(from,to,e);POV.cam.position.y+=Math.sin(Math.PI*e)*lift;POV.dirty=true;
-  if(t<1&&POV.on)requestAnimationFrame(step);else{POV.gliding=false;if(POV.on)standAt({lat,lon,name},POV.h,true)}};
+  if(t<1&&POV.on)requestAnimationFrame(step);else{POV.gliding=false;if(POV.on)standAt({lat,lon,name},hh??POV.h,true)}};
  requestAnimationFrame(step)}
 /* ----- antenna height slider (log scale 1.5–60 m) ----- */
 const HMIN=1.5,HMAX=60,h2f=h=>Math.log(h/HMIN)/Math.log(HMAX/HMIN),f2h=f=>HMIN*Math.pow(HMAX/HMIN,f);
-function hsDraw(){const th=Q('#hsTh'),fl=Q('#hsFill');if(!th||!POV.cam)return;const f=Math.max(0,Math.min(1,h2f(Math.max(HMIN,POV.h))));th.style.bottom=`calc(${f} * (100% - 16px) + 8px)`;fl.style.height=`calc(${f} * (100% - 16px) + 8px)`}
-{const tr=Q('#hsTr');let on=false;const set=e=>{const r=tr.getBoundingClientRect(),f=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));let h=f2h(f);h=imp()?Math.round(h*3.28084)/3.28084:(h<10?Math.round(h*2)/2:Math.round(h));povSetH(h)};
+function hsDraw(){const th=Q('#hsTh'),fl=Q('#hsFill');if(!th||!POV.cam)return;const f=Math.max(0,Math.min(1,h2f(Math.max(HMIN,BUILD.on?BUILD.h:POV.h))));th.style.bottom=`calc(${f} * (100% - 16px) + 8px)`;fl.style.height=`calc(${f} * (100% - 16px) + 8px)`}
+{const tr=Q('#hsTr');let on=false;const set=e=>{const r=tr.getBoundingClientRect(),f=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));let h=f2h(f);h=imp()?Math.round(h*3.28084)/3.28084:(h<10?Math.round(h*2)/2:Math.round(h));if(BUILD.on){BUILD.h=h;bSave();povSub();hsDraw();POV.dirty=true}else povSetH(h)};
  tr.addEventListener('pointerdown',e=>{on=true;try{tr.setPointerCapture(e.pointerId)}catch(err){}set(e);e.preventDefault()});tr.addEventListener('pointermove',e=>{if(on)set(e)});
  const end=()=>{on=false};tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',end)}
 

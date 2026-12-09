@@ -17,7 +17,16 @@ MAST is built around a first-person 3D view (POV). You stand somewhere, look aro
 - Drag the antenna slider on the right edge to change height. Tap the number for presets.
 - Tap the title card for this spot's elevation, how much ground it covers, and a 360° horizon chart.
 
-**The dock along the bottom.**
+**Two modes** (switch above the bottom bar):
+
+- **View**: look around, range things, scout spots and build networks automatically.
+- **Build**: place nodes yourself, one hop at a time.
+  - A ghost antenna follows your crosshair. Tap the ground (or a landmark) to pin it to an exact spot, use **Here** for where you're standing, or **Coords** to type or paste coordinates.
+  - **Type** picks what you're placing (handheld, rooftop node, repeater mast, tall mast, tower). The right-edge slider sets its exact height.
+  - While you aim, links to your nearby nodes preview live in green, yellow and red.
+  - **PLACE** saves it, then asks: **Move to next location** (glide over and stand on the node you just placed, ready for the next one) or **Stop for now** (back to View). **Undo** removes the last one you placed.
+
+**The View dock along the bottom.**
 - **Move**: go somewhere else (map, search or GPS).
 - **Network**: starting from one spot, MAST picks the best nearby sites that can link back into the network and add the most new coverage. It then draws every link, both in 3D and on the map: **green** for clear line of sight, **yellow** for partial (Fresnel zone clipped), **red** for blocked. You can save every site as a node.
 - **Scout**: ranks the high ground within 1, 2 or 5 miles by how much it can see. If you have nodes, it ranks by the new ground each spot adds.
