@@ -31,7 +31,10 @@ MAST is built around a first-person 3D view (POV). You stand somewhere, look aro
 - **Network**: starting from one spot, MAST picks the best nearby sites that can link back into the network and add the most new coverage. It then draws every link, both in 3D and on the map: **green** for clear line of sight, **yellow** for partial (Fresnel zone clipped), **red** for blocked. You can save every site as a node.
 - **Scout**: ranks the high ground within 1, 2 or 5 miles by how much it can see. If you have nodes, it ranks by the new ground each spot adds.
 - **Nodes**: your saved nodes. Swipe left to delete (with Undo) or right to lock. Tap a node to ask "Can I reach it?" and get a LiDAR path profile, link margin and verdict, or to look at it, stand on it, or build a network from it.
-- **Photo / Relief / Night**: switch the 3D view between imagery, LiDAR shading and night vision.
+- **Photo / Fresh / Relief / Night**: switch the 3D view between imagery, the newest satellite pass, LiDAR shading and night vision.
+  - **Photo** is Esri World Imagery: sharp, but often a few years old.
+  - **Fresh** finds the newest low-cloud Sentinel-2 pass over your view (10 m detail, usually 1–5 days old) and shows when it was captured. It never uses anything older than 14 days. If no clear pass exists in that window it says so, and any part of the view the pass missed shows LiDAR relief instead of older photos.
+- On the map, the layers button cycles **Satellite → Fresh satellite → Topo**. Fresh shows its capture date at the top of the map.
 - **AR**: hold your phone up and turn; the view follows its compass and tilt.
 
 ## Run it
@@ -49,6 +52,7 @@ Turn on GitHub Pages (Settings → Pages → Deploy from branch → `main` / roo
 - USGS 3DEP elevation service: LiDAR hillshade and link-profile elevation (1 m where it has been flown)
 - AWS Terrain Tiles (Terrarium): viewshed and 3D terrain
 - Esri World Imagery and OpenTopoMap basemaps
+- Sentinel-2 L2A (ESA Copernicus) through Microsoft Planetary Computer: the Fresh satellite layer
 - OpenStreetMap landmarks through the public Overpass API
 
 None of these services need an API key.

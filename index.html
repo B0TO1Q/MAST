@@ -717,12 +717,75 @@ function sampleRay(v,lat,lon){const cl=Math.cos(rad(v.o.lat)),dy=(lat-v.o.lat)*1
 function grid(s,w,n,e,W,H){return {s,w,n,e,W,H,cellA:(n-s)*111320/H*((e-w)*111320*Math.cos(rad((s+n)/2)))/W}}
 function mask(v,G){const m=new Uint8Array(G.W*G.H);for(let y=0;y<G.H;y++){const la=G.n-(y+.5)/G.H*(G.n-G.s);for(let x=0;x<G.W;x++){m[y*G.W+x]=sampleRay(v,la,G.w+(x+.5)/G.W*(G.e-G.w))}}return m}
 
+/* ================= fresh imagery: newest clear Sentinel-2 pass (Microsoft Planetary Computer, no key) =================
+   Esri World Imagery is sharp but often years old. This finds the most recent low-cloud Sentinel-2 pass (10 m,
+   usually 1–5 days old) over the area and shows its capture date. Nothing older than FRESH_DAYS is ever shown. */
+const PC='https://planetarycomputer.microsoft.com/api',FRESH_DAYS=14;
+const s2Tile=id=>`${PC}/data/v1/item/tiles/WebMercatorQuad/{z}/{x}/{y}@1x?collection=sentinel-2-l2a&item=${encodeURIComponent(id)}&assets=visual&asset_bidx=visual%7C1%2C2%2C3&nodata=0&format=png`;
+const s2Cache=new Map();
+async function s2Passes(s,w,n,e){   // newest first, one entry per day (a day's granules come from the same pass)
+ const key=[s,w,n,e].map(v=>v.toFixed(2)).join(',');const c=s2Cache.get(key);if(c&&Date.now()-c.at<15*60e3)return c.v;
+ const since=new Date(Date.now()-FRESH_DAYS*864e5).toISOString();
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+ const r=await fetch(PC+'/stac/v1/search',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json'},body:JSON.stringify({
+  collections:['sentinel-2-l2a'],bbox:[w,s,e,n],datetime:since+'/'+new Date().toISOString(),query:{'eo:cloud_cover':{lt:40}},
+  sortby:[{field:'datetime',direction:'desc'}],limit:80,fields:{include:['id','bbox','properties.datetime','properties.eo:cloud_cover'],exclude:['assets','links']}})});
+ clearTimeout(to);if(!r.ok)throw new Error('stac '+r.status);
+ const by=new Map();
+ for(const f of (await r.json()).features||[]){const t=f.properties&&f.properties.datetime;if(!t)continue;const d=t.slice(0,10);
+  if(!by.has(d))by.set(d,{t:new Date(t),items:[],cc:0});const p=by.get(d);p.items.push({id:f.id,bb:f.bbox});p.cc=Math.max(p.cc,f.properties['eo:cloud_cover']||0)}
+ const v=[...by.values()].sort((a,b)=>b.t-a.t);s2Cache.set(key,{at:Date.now(),v});return v}
+function passLabel(p){const d=Math.floor((Date.now()-p.t)/864e5),
+ day=p.t.toLocaleDateString(undefined,{month:'short',day:'numeric'}),tm=p.t.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+ return `${day}, ${tm} · ${d<1?'today':d===1?'yesterday':d+' days ago'}`}
+// draw one pass onto a T×T canvas covering s,w,n,e; returns {cv,cover} (cover = share of the area with data)
+async function s2Draw(p,{s,w,n,e,R,cl},T){
+ const zi=Math.max(8,Math.min(14,Math.round(Math.log2(156543*cl*T/(2*R)))));
+ const x0=lon2x(w,zi),x1=lon2x(e,zi),y0=lat2y(n,zi),y1=lat2y(s,zi),sx=T/(x1-x0),sy=T/(y1-y0);
+ const cv=document.createElement('canvas');cv.width=cv.height=T;const g=cv.getContext('2d'),jobs=[];
+ for(const it of p.items){const tpl=s2Tile(it.id),bb=it.bb;
+  for(let tx=Math.floor(x0/256);tx<=Math.floor(x1/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor(y1/256);ty++){
+   if(bb&&(tx*256>lon2x(bb[2],zi)||(tx+1)*256<lon2x(bb[0],zi)||ty*256>lat2y(bb[1],zi)||(ty+1)*256<lat2y(bb[3],zi)))continue;
+   jobs.push(new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const to=setTimeout(res,15000);
+    im.onload=()=>{clearTimeout(to);g.drawImage(im,(tx*256-x0)*sx,(ty*256-y0)*sy,256*sx+.5,256*sy+.5);res()};im.onerror=()=>{clearTimeout(to);res()};
+    im.src=tpl.replace('{z}',zi).replace('{x}',tx).replace('{y}',ty)}))}}
+ await Promise.all(jobs);
+ let d;try{d=g.getImageData(0,0,T,T).data}catch(err){return null}
+ let on=0,tot=0;for(let i=3;i<d.length;i+=64){tot++;if(d[i]>0)on++}
+ return {cv,cover:on/tot}}
+// newest pass that covers most of the view; tries up to 3 passes
+async function freshImagery(box,T){
+ const ps=await s2Passes(box.s,box.w,box.n,box.e);if(!ps.length)return {err:`No clear satellite pass here in the last ${FRESH_DAYS} days`};
+ let best=null;
+ for(const p of ps.slice(0,3)){const r=await s2Draw(p,box,T);if(!r)return {err:'Fresh satellite imagery was blocked by the browser'};
+  if(!best||r.cover>best.cover+.15)best={...r,p};if(r.cover>=.7)break}
+ if(!best||best.cover<.3)return {err:`No clear satellite pass covers this view in the last ${FRESH_DAYS} days`};
+ return best}
+// 2D map layer: newest clear pass under the map center
+const freshMap={g:L.layerGroup(),req:0,pass:null,at:0};
+const PK_TIP='Drag the map. Tap to aim the crosshair.';
+function pkTip(t){const el=document.querySelector('.pk-tip');if(el)el.textContent=t}
+function inBB(c,bb){return bb&&c.lng>=bb[0]&&c.lng<=bb[2]&&c.lat>=bb[1]&&c.lat<=bb[3]}
+async function freshMapUpdate(){
+ if(S.base!=='fresh')return;
+ if(map.getZoom()<9){pkTip('Zoom in to load fresh satellite');return}
+ const c=map.getCenter();
+ if(freshMap.pass&&freshMap.pass.items.some(it=>inBB(c,it.bb))&&Date.now()-freshMap.at<15*60e3){pkTip('Satellite '+passLabel(freshMap.pass));return}
+ const id=++freshMap.req,b=map.getBounds();pkTip('Finding the newest clear satellite pass…');
+ try{const ps=await s2Passes(b.getSouth(),b.getWest(),b.getNorth(),b.getEast());if(id!==freshMap.req||S.base!=='fresh')return;
+  const p=ps.find(p=>p.items.some(it=>inBB(c,it.bb)));freshMap.g.clearLayers();freshMap.pass=p||null;
+  if(!p){pkTip(`No clear satellite pass here in the last ${FRESH_DAYS} days`);return}
+  for(const it of p.items)L.tileLayer(s2Tile(it.id),{maxNativeZoom:14,maxZoom:19,minZoom:8,className:'base',bounds:it.bb?[[it.bb[1],it.bb[0]],[it.bb[3],it.bb[2]]]:undefined,attribution:'Sentinel-2 © ESA Copernicus · Planetary Computer'}).addTo(freshMap.g);
+  freshMap.at=Date.now();pkTip('Satellite '+passLabel(p))}
+ catch(err){if(id===freshMap.req)pkTip('Fresh satellite is unavailable right now')}}
+
 /* ================= map ================= */
 const map=L.map('map',{zoomControl:false,preferCanvas:true,maxZoom:19}).setView(S.view?S.view.c:[41.597,-72.89],S.view?S.view.z:12);
 map.createPane('shade').style.zIndex=250;map.createPane('cov').style.zIndex=390;
 const bases={
  sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,className:'base',attribution:'Imagery © Esri'}),
- topo:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,className:'base',attribution:'© OpenTopoMap, © OSM'})};
+ topo:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,className:'base',attribution:'© OpenTopoMap, © OSM'}),
+ fresh:freshMap.g};
 const Shade=L.TileLayer.extend({getTileUrl(c){const n=2**c.z,sz=40075016.68557849/n,x0=-20037508.342789244+c.x*sz,y1=20037508.342789244-c.y*sz;
  return USGS+'/exportImage?bbox='+[x0,y1-sz,x0+sz,y1].join(',')+'&bboxSR=3857&imageSR=3857&size=256,256&format=png&f=image&renderingRule='+encodeURIComponent('{"rasterFunction":"Hillshade Gray"}')}});
 const shade=new Shade('',{pane:'shade',maxZoom:19,minZoom:8,attribution:'LiDAR: USGS 3DEP'});
@@ -731,11 +794,12 @@ function applyLayers(){if(base)map.removeLayer(base);base=bases[S.base]||bases.s
  const sp=map.getPane('shade');sp.style.mixBlendMode=S.base==='dark'?'screen':'multiply';sp.style.opacity=S.base==='dark'?S.shadeOp*.5:S.shadeOp;
  if(S.shade)shade.addTo(map);else map.removeLayer(shade);
  map.getPane('cov').style.display=S.cov?'':'none';
+ if(S.base==='fresh')freshMapUpdate();else{freshMap.req++;pkTip(PK_TIP)}
  document.querySelectorAll('#baseSeg button').forEach(b=>b.classList.toggle('p',b.dataset.b===S.base))}
 applyLayers();
 let elT=0;async function elUnder(){const c=map.getCenter(),id=++elT,z=Math.min(15,Math.max(10,map.getZoom()));if(map.getZoom()<9){$('#retEl').textContent='';return}
  try{const r=await ensure(c.lat-1e-4,c.lng-1e-4,c.lat+1e-4,c.lng+1e-4,z);if(id!==elT)return;if(r.bad){$('#retEl').textContent='';return}$('#retEl').textContent=fH(elev(c.lat,c.lng,z))+' MSL'}catch(e){}}
-map.on('moveend',elUnder);
+map.on('moveend',elUnder);map.on('moveend',()=>{if(S.base==='fresh')freshMapUpdate()});
 const posUp=()=>{};
 map.on('move',posUp);
 map.on('moveend',()=>{S.view={c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()};save()});
@@ -832,12 +896,12 @@ async function openPOV(o,h,look,quiet){
  const pSky=loadSky(),pThree=loadThree().then(()=>true,()=>false),pImg=povImagery({s,w,n,e,R,cl}),pLm=fetchLandmarks(s,w,n,e).catch(()=>null);
  let er,warn;try{er=await ensure(s,w,n,e,z,p=>povProg(.02+p*.4));warn=elevOK(er)}catch(err){closePOV();if(!elevFail(err))toast('View area too large');return}
  if(!POV.on)return;
- Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl,look,tint:true,yaw:keepYaw,pitch:keepPitch,fov:60,quiet:!!quiet,beacons:[],lm:null,lmG:null,lmRects:[],photo:null,ar:false,spG:null,netG:null,mkG:null,marks:[],netSeg:[],covA:null});
+ Object.assign(POV,{keys:er.keys,warn,o,h,R,z,s,w,n,e,e0:elev(o.lat,o.lon,z),cl,look,tint:true,yaw:keepYaw,pitch:keepPitch,fov:60,quiet:!!quiet,beacons:[],lm:null,lmG:null,lmRects:[],photo:null,fresh:undefined,ar:false,spG:null,netG:null,mkG:null,marks:[],netSeg:[],covA:null});
  povProg(.42,'Shading terrain…');
  const T=1024,r=await run('shade',{T,s,w,n,e,z},POV.keys,p=>povProg(.42+p*.25));if(!POV.on)return;
  POV.p25=r.p25;POV.p50=r.p50;
  const cv=document.createElement('canvas'),sh=document.createElement('canvas');cv.width=cv.height=sh.width=sh.height=T;
- cv.getContext('2d').putImageData(new ImageData(r.rel,T,T),0,0);sh.getContext('2d').putImageData(new ImageData(r.shd,T,T),0,0);
+ cv.getContext('2d').putImageData(new ImageData(r.rel,T,T),0,0);sh.getContext('2d').putImageData(new ImageData(r.shd,T,T),0,0);POV.shd=sh;
  POV.base=cv;POV.texCv=document.createElement('canvas');POV.texCv.width=POV.texCv.height=T;POV.tex=null;
  povProg(.68,'Tracing line of sight…');await povTint();if(!POV.on)return;
  POV.relief=cv;POV.mode='photo';$('#pov').classList.remove('nv');$('#dkViewL').textContent='Photo';
@@ -850,10 +914,18 @@ async function openPOV(o,h,look,quiet){
  povScene();netTo3D();spots=[];BUILD.fix=null;BUILD.last=null;POV.buildSeg=[];if(BUILD.on)buildScene();povSub();$('#povLoad').style.display='none';if(!S.tipped){S.tipped=1;save();setTimeout(()=>toast('Drag to look · pinch to zoom · double-tap the ground to go there',6000),600)}if(warn)toast(warn,6000);
  $('#povLm').textContent='Finding landmarks…';
  pLm.then(list=>{if(!POV.on||POV.o!==o)return;if(list)povLandmarks(list);else $('#povLm').textContent='Landmarks unavailable right now'})}
-function povSub(){if(typeof hsDraw==='function')hsDraw();$('#povSub').textContent=`${fH(POV.h)} AGL · ${fH(POV.e0)} ground · ${fD(POV.R)} view`;$('#povH').textContent=fH(BUILD.on?BUILD.h:POV.h)}
+function povSub(){if(typeof hsDraw==='function')hsDraw();$('#povSub').textContent=`${fH(POV.h)} AGL · ${fH(POV.e0)} ground · `+(POV.mode==='fresh'&&POV.fresh?'Sat '+passLabel(POV.fresh.p):`${fD(POV.R)} view`);$('#povH').textContent=fH(BUILD.on?BUILD.h:POV.h)}
 function closePOV(keep){arOff();POV.on=false;if(!keep)$('#pov').hidden=true;clearTimeout(POV.ht);
  if(POV.scene){POV.scene.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material){if(c.material.map)c.material.map.dispose();c.material.dispose()}});POV.scene=null}POV.mesh=null}
 
+function freshProcess(src){
+ const T=1024,g=src.getContext('2d'),gd=g.getImageData(0,0,T,T),q=gd.data,sd=POV.shd.getContext('2d').getImageData(0,0,T,T).data,hist=new Uint32Array(256);let n=0;
+ for(let i=0;i<q.length;i+=4)if(q[i+3]){hist[(q[i]*.3+q[i+1]*.59+q[i+2]*.11)|0]++;n++}
+ let lo=0,hi=255,a=0;for(let v=0;v<256;v++){a+=hist[v];if(a<n*.02)lo=v;if(a<n*.985)hi=v}hi=Math.max(hi,lo+30);
+ for(let i=0;i<q.length;i+=4){if(!q[i+3])continue;let l=(q[i]*.3+q[i+1]*.59+q[i+2]*.11-lo)/(hi-lo)*255;l=Math.max(0,Math.min(255,((l-128)*1.1+128)*.8));
+  l*=.5+.5*sd[i]/255;q[i]=q[i+1]=q[i+2]=l;q[i+3]=255}
+ g.putImageData(gd,0,0);
+ const out=document.createElement('canvas');out.width=out.height=T;const og=out.getContext('2d');og.drawImage(POV.relief,0,0,T,T);og.drawImage(src,0,0);return out}
 async function povImagery({s,w,n,e,R,cl}){
  const T=1024,zi=Math.max(1,Math.min(17,Math.round(Math.log2(156543*cl*T/(2*R)))));
  const x0=lon2x(w,zi),x1=lon2x(e,zi),y0=lat2y(n,zi),y1=lat2y(s,zi),sx=T/(x1-x0),sy=T/(y1-y0);
@@ -1142,10 +1214,20 @@ function povPick(x,y){
  addEventListener('keydown',e=>{if(!POV.on)return;const k={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,.03],ArrowDown:[0,-.03]}[e.key];
   if(e.key==='Escape')closePS();else if(k){POV.yaw+=k[0]*POV.fov/60;POV.pitch=Math.max(-1.4,Math.min(1.4,POV.pitch+k[1]*POV.fov/60));POV.dirty=true;e.preventDefault()}});
  addEventListener('resize',()=>{if(POV.on&&povR){povR.setSize(innerWidth,innerHeight,false);POV.dirty=true}});
- // view modes: Photo (imagery) → Relief (LiDAR shading) → Night vision
- $('#dkView').onclick=()=>{if(!POV.texCv)return;const order=['photo','relief','nv'],nx=order[(order.indexOf(POV.mode||'photo')+1)%3];POV.mode=nx;
-  if(!POV.photo)POV.photo=POV.base;POV.base=nx==='relief'?POV.relief:POV.photo;povCompose();$('#pov').classList.toggle('nv',nx==='nv');
-  $('#dkViewL').textContent={photo:'Photo',relief:'Relief',nv:'Night'}[nx];POV.dirty=true};
+ // view modes: Photo (Esri, sharp but older) → Fresh (newest clear Sentinel-2 pass) → Relief (LiDAR shading) → Night vision
+ const VL={photo:'Photo',fresh:'Fresh',relief:'Relief',nv:'Night'};
+ const setView=nx=>{POV.mode=nx;if(!POV.photo)POV.photo=POV.base;
+  POV.base=nx==='relief'?POV.relief:nx==='fresh'&&POV.fresh?POV.fresh.cv:POV.photo;povCompose();$('#pov').classList.toggle('nv',nx==='nv');
+  $('#dkViewL').textContent=VL[nx];povSub();POV.dirty=true};
+ $('#dkView').onclick=async()=>{if(!POV.texCv||POV.freshLoading)return;const order=['photo','fresh','relief','nv'];let nx=order[(order.indexOf(POV.mode||'photo')+1)%4];
+  if(nx==='fresh'&&POV.fresh===false)nx='relief';
+  if(nx==='fresh'&&!POV.fresh){const o=POV.o;POV.freshLoading=true;$('#dkViewL').textContent='Fresh…';toast('Finding the newest clear satellite pass…',8000);
+   let r;try{r=await freshImagery(POV,1024)}catch(err){r={err:'Fresh satellite is unavailable right now'}}
+   POV.freshLoading=false;if(!POV.on||POV.o!==o){$('#dkViewL').textContent=VL[POV.mode||'photo'];return}
+   if(r.err){POV.fresh=false;toast(r.err,4500);setView('relief');return}
+   POV.fresh={cv:freshProcess(r.cv),p:r.p,cover:r.cover};
+   toast(`Satellite from ${passLabel(r.p)}`+(r.cover<.95?` · ${Math.round((1-r.cover)*100)}% of the view had no data and shows LiDAR`:''),5000)}
+  setView(nx)};
  $('#dkAR').onclick=()=>POV.ar?arOff():arOn();
  const setH=dh=>povSetH(POV.h+dh);
  
@@ -1191,7 +1273,7 @@ Q('#stLast').onclick=()=>{const l=S.last;standAt({lat:l.lat,lon:l.lon,name:l.nam
 Q('#pkBack').onclick=()=>{hidePick();if(!POV.o)showStart()};
 Q('#pkGo').onclick=()=>{const c=map.getCenter();standAt({lat:c.lat,lon:c.lng})};
 Q('#pkGPS').onclick=()=>gps(p=>map.setView([p.lat,p.lon],15));
-Q('#pkLayer').onclick=()=>{S.base=S.base==='sat'?'topo':'sat';applyLayers();save();toast(S.base==='sat'?'Satellite map':'Topo map')};
+Q('#pkLayer').onclick=()=>{const o=['sat','fresh','topo'];S.base=o[(o.indexOf(S.base)+1)%3];applyLayers();save();toast({sat:'Satellite map (sharp, may be years old)',fresh:'Fresh satellite (newest clear pass)',topo:'Topo map'}[S.base],3200)};
 map.on('click',e=>{if(document.body.classList.contains('picking'))map.panTo(e.latlng)});
 function wireSearch(inp,res,onPick){let t=0,id=0;
  inp.addEventListener('input',()=>{clearTimeout(t);const q=inp.value.trim();if(q.length<3){res.innerHTML='';return}
