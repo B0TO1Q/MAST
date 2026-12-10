@@ -220,7 +220,8 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
 .pov-read small{display:block;font-size:11px;color:#cfcfcf}
 .pov-read .lmn{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#fff;text-transform:uppercase}
 .pov-read.miss b{color:var(--mute)}
-.pov-read.sat b{color:#fff}.pov-read.sat .lmn{color:var(--ember)}.pov-read.sat{white-space:normal;width:min(250px,calc(100vw - 150px));min-width:0}.pov-read.sat b{font-size:22px}.pov-read .use{color:#fff}
+.pov-read.sat b{color:#fff}.pov-read.sat .lmn{color:var(--ember)}.pov.ar .pov-read{top:auto;bottom:calc(50% + 40px)}
+.pov-read.sat{white-space:normal;width:min(250px,calc(100vw - 150px));min-width:0}.pov-read.sat b{font-size:22px}.pov-read .use{color:#fff}
 .pov-tap:not([hidden])~.pov-read,.pov:has(#povTap:not([hidden])) #povRead{visibility:hidden}
 .pov-lase{position:absolute;right:10px;top:calc(50% + 86px);z-index:2;width:56px;height:56px;border-radius:50%;border:1.5px solid #fff;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;cursor:pointer;color:#fff;padding:0}
 .pov-lase svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.5}
@@ -1503,6 +1504,7 @@ function skyAt(x,y){let best=null,bd=26;for(const r of POV.skyRects||[]){const d
 function satInfo(sat){const n=sat.name.toUpperCase(),g=sat.g,K=(k,u,t)=>({k,u,t:t||''});
  if(sat.id==='25544')return K('Crewed space station','Orbiting lab with astronauts aboard. Carries a ham radio station.','Ham voice downlink 145.800 MHz · APRS packet 145.825 MHz. Listen on any 2 m scanner as it passes.');
  if(/CSS|TIANHE|TIANGONG|WENTIAN|MENGTIAN/.test(n))return K('Crewed space station','China’s Tiangong station, usually with three astronauts aboard.');
+ if(/^CYG/.test(n))return K('Hurricane wind sensor','NASA CYGNSS: measures ocean wind speed inside hurricanes using GPS signals reflected off the sea.');
  if(/HST|HUBBLE/.test(n))return K('Space telescope','Hubble: photographs distant galaxies, nebulae and planets.');
  if(/NORBY|FOSSASAT|FEES|SATLLA|TINYGS/.test(n))return K('LoRa satellite','Tiny satellite that sends LoRa telemetry from orbit.','The TinyGS project lets an ESP32 LoRa board (same family as Meshtastic boards) receive it.');
  if(/R\/B|ROCKET|BREEZE|CENTAUR/.test(n))return K('Spent rocket stage','Upper stage left in orbit after a launch. Big and shiny, so often easy to see.');
