@@ -1210,6 +1210,15 @@ function povHud(){
  const stp=hf>60?5:hf>20?2:1,lab=hf>60?15:hf>20?10:5,CN={0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW'};
  for(let b=Math.floor((yaw-hf/2)/stp)*stp;b<=yaw+hf/2;b+=stp){const bb=((b%360)+360)%360,x=X(bb),big=bb%lab===0;g.beginPath();g.moveTo(x,H);g.lineTo(x,H-(big?12:6));g.stroke();if(big)g.fillText(CN[bb]||String(bb),x,H-16)}
  {const x=X(POV.sunAz);if(x>-10&&x<W+10){g.save();g.fillStyle='#f0612a';g.beginPath();g.arc(x,7,4,0,7);g.fill();g.restore()}}
+ if(SKY.on&&SKY.pos.length){const vis=SKY.pos.filter(o=>o.el>3&&!skyHidden(o)&&o.s.g!=='starlink'),gd=vis.filter(o=>o.s.id==='25544').concat(vis.filter(o=>o.s.id!=='25544').sort((a,b)=>(b.eye-a.eye)||(b.el-a.el)).slice(0,4));
+  g.save();g.font='600 9.5px "Barlow Condensed",sans-serif';g.textBaseline='top';
+  const nm=o=>(o.s.id==='25544'?'ISS':o.s.name.replace(/\s*\(.*\)$/,'').slice(0,9)).toUpperCase(),sides={'-1':[],'1':[]};
+  for(const o of gd){const iss=o.s.id==='25544',x=X(o.az);if(x<14){sides['-1'].push(o);continue}if(x>W-14){sides['1'].push(o);continue}
+   g.fillStyle=iss?'#f0612a':'#fff';g.beginPath();g.arc(x,6,iss?4:2.8,0,7);g.fill();if(iss){g.textAlign='center';g.fillText('ISS '+Math.round(o.el)+'°',x,12)}}
+  for(const e of [-1,1]){const L=sides[e];if(!L.length)continue;const o=L[0],iss=o.s.id==='25544',x=e<0?10:W-10;
+   g.fillStyle=iss?'#f0612a':'#fff';g.beginPath();g.moveTo(x+e*6,6);g.lineTo(x-e*3,1);g.lineTo(x-e*3,11);g.fill();g.textAlign=e<0?'left':'right';
+   g.fillText(L.some(q=>q.s.id==='25544')?'ISS'+(L.length>1?' +'+(L.length-1):''):L.length+' SAT'+(L.length>1?'S':''),x+(e<0?-4:4),12)}
+  g.restore()}
  for(const bc of POV.beacons){const x=X(bc.brg);if(x<-8||x>W+8)continue;g.beginPath();g.moveTo(x-6,1);g.lineTo(x+6,1);g.lineTo(x,10);g.closePath();g.strokeStyle='#fff';g.fillStyle='#fff';if(bc.st==='good')g.fill();else{if(bc.st==='bad')g.setLineDash([2,2]);g.stroke();g.setLineDash([])}}
  g.fillStyle='#f0612a';g.beginPath();g.moveTo(W/2-7,H);g.lineTo(W/2+7,H);g.lineTo(W/2,H-9);g.fill();
  povRange();buildTick()}
@@ -1444,7 +1453,8 @@ on2('#arAlign',arAlignSheet);
    Orbits: CelesTrak GP element sets (cached 6 h, per their fair-use policy). Math: satellite.js (SGP4). */
 const SKYG=[{k:'stations',n:'Space stations',d:'ISS, Tiangong'},{k:'visual',n:'Brightest',d:'Naked-eye satellites'},{k:'amateur',n:'Ham radio',d:'Amateur radio satellites'},{k:'gps-ops',n:'GPS',d:'Navigation satellites'},{k:'weather',n:'Weather',d:'NOAA, GOES, Meteor'},{k:'starlink',n:'Starlink',d:'Thousands; shown as dots'}];
 const SKY={on:false,groups:S.skyG||['stations','visual','amateur'],sats:[],pos:[],t:0,timer:0,err:'',when:0,track:null};
-function loadSatLib(){return window.satellite?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+function loadSatLib(){if(window.satellite)return Promise.resolve();const one=u=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=()=>window.satellite?res():rej();sc.onerror=rej;document.head.appendChild(sc)});
+ return one('https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js').catch(()=>one('https://unpkg.com/satellite.js@5.0.0/dist/satellite.min.js'))}
 async function skyFetch(g){const key='mast.tle.'+g;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<6*36e5)return c}catch(e){}
  const get=async(url,ms)=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{signal:ac.signal,cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();if(!/^1 /m.test(t))throw new Error('no orbit data');return t}finally{clearTimeout(to)}};
  let txt=null,src='',why='';
@@ -1452,7 +1462,7 @@ async function skyFetch(g){const key='mast.tle.'+g;try{const c=JSON.parse(localS
  if(!txt){try{txt=await get('https://celestrak.org/NORAD/elements/gp.php?GROUP='+g+'&FORMAT=TLE',20000);src='celestrak'}catch(e){throw new Error((e.name==='TypeError'?'blocked by the browser':e.message)+'; no local copy ('+why+')')}}
  const c={t:Date.now(),txt,src};try{localStorage.setItem(key,JSON.stringify(c))}catch(e){}return c}
 async function skyLoad(){SKY.err='';let when=Infinity;const seen=new Set(),sats=[];
- try{await loadSatLib()}catch(e){SKY.err='Couldn’t load the orbit library';return}
+ toast('Loading satellites…',8000);try{await loadSatLib()}catch(e){SKY.err='Couldn’t load the orbit library (check your connection or content blocker)';toast(SKY.err,7000);if(psView&&Q('#psT').textContent==='Satellites')psView();return}
  for(const g of SKY.groups){try{const c=await skyFetch(g);when=Math.min(when,c.t);const L=c.txt.split(/\r?\n/);
   for(let i=0;i+2<L.length;i++){if(L[i+1].startsWith('1 ')&&L[i+2].startsWith('2 ')){const id=L[i+1].slice(2,7).trim();if(!seen.has(id)){seen.add(id);try{sats.push({id,name:L[i].trim(),g,rec:satellite.twoline2satrec(L[i+1],L[i+2])})}catch(e){}}i+=2}}}
   catch(e){SKY.err='Couldn’t load '+g+' orbits: '+(e.message||'network')}}
@@ -1501,7 +1511,7 @@ function openSky(){setDock(null);
   ()=>{on2('#skOn',()=>{SKY.on?skyStop():skyStart();psView()});
    document.querySelectorAll('#psB [data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g,i=SKY.groups.indexOf(k);if(i>=0)SKY.groups.splice(i,1);else SKY.groups.push(k);S.skyG=SKY.groups.slice();save();if(SKY.on)skyLoad();psView()});
    document.querySelectorAll('#psB [data-lk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=SKY.pos.find(p=>p.s.id===b.dataset.lk);if(o){POV.yaw=rad(o.az);POV.pitch=rad(Math.min(80,o.el));POV.dirty=true;closePS();setTimeout(()=>skyCard(o),300)}})})}
-on2('#bSky',()=>openSky());
+on2('#bSky',()=>{if(!SKY.on)skyStart();openSky()});
 
 /* ================= buildings: OpenStreetMap footprints with real or estimated heights ================= */
 const BLD_R=2500;const bldCache=new Map();
