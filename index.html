@@ -401,6 +401,25 @@ body.picking .ps{bottom:calc(8px + var(--sab))}
 .toast{border-radius:14px;bottom:auto!important;top:calc(126px + var(--sat));text-align:center;max-width:min(92vw,420px);background:var(--glass2)!important;border-color:var(--hair)!important}
 .alert{border-radius:16px}
 .pk-bot .btn.p{border-radius:18px}
+/* ===== layout fixes: nothing overlaps the View/Build switch or runs off the top row ===== */
+:root{--sar:env(safe-area-inset-right,0px);--sal:env(safe-area-inset-left,0px)}
+.pov-top{left:calc(10px + var(--sal));right:calc(10px + var(--sar));gap:6px}
+.pov-t{flex:1 1 0;min-width:0;overflow:hidden}
+.pov-t b,.pov-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic{width:42px;padding:6px 0}
+.ic span{font-size:9px;letter-spacing:.06em}
+@media(max-width:400px){.ic{width:40px}.ic svg{width:19px;height:19px}.pov-t{padding:8px 11px}.pov-t b{font-size:15px}}
+.arbar{bottom:calc(186px + var(--sab))!important;max-width:calc(100vw - 20px)}
+.arhint{bottom:calc(250px + var(--sab))!important}
+.pov-tap{bottom:calc(186px + var(--sab))!important}
+.ps{bottom:calc(158px + var(--sab))!important;max-height:calc(100vh - 248px - var(--sab) - var(--sat))!important}
+body.picking .ps{bottom:calc(8px + var(--sab))!important}
+@media(min-width:760px){.ps{bottom:calc(164px + var(--sab))!important}}
+.pov-bot{z-index:4}
+.arhint{display:none!important}
+.hs{transform:translateY(-62%)}
+.pov.ar .hs-tr{height:clamp(100px,19vh,190px)}
+.pov.ar .hs{transform:translateY(-70%)}
 </style>
 </head>
 <body>
@@ -1045,7 +1064,7 @@ function arRawFrom(e){ // heading/pitch (deg) of the phone's back camera, before
 function arRawAvg(){if(!arBuf.length)return null;let sx=0,sy=0,sp=0;for(const r of arBuf){sx+=Math.sin(rad(r.h));sy+=Math.cos(rad(r.h));sp+=r.p}return {h:(Math.atan2(sx,sy)*180/Math.PI+360)%360,p:sp/arBuf.length}}
 async function arOn(){
  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){toast('Motion access was denied');return}}}catch(e){toast('Motion sensors not available');return}
- let got=false,absSeen=false;POV.ar=true;arBuf=[];$('#dkAR').setAttribute('aria-pressed','true');$('#arBar').hidden=false;arBarUp();
+ let got=false,absSeen=false;POV.ar=true;arBuf=[];$('#pov').classList.add('ar');$('#dkAR').setAttribute('aria-pressed','true');$('#arBar').hidden=false;arBarUp();
  arH=e=>{if(e.type==='deviceorientationabsolute')absSeen=true;else if(absSeen&&e.webkitCompassHeading==null)return;
   const r=arRawFrom(e);if(!r)return;got=true;arBuf.push(r);if(arBuf.length>12)arBuf.shift();
   const c=arCal(),ty=rad(r.h+c.h),tp=Math.max(-1.4,Math.min(1.4,rad(r.p+c.p)));let d=ty-POV.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));
@@ -1053,10 +1072,10 @@ async function arOn(){
  addEventListener('deviceorientationabsolute',arH);addEventListener('deviceorientation',arH);
  if(!S.arTip){S.arTip=1;save();toast('AR on. If the view doesn’t match reality, drag to line it up or tap Align.',6000)}else toast('AR on: hold your phone up and turn');
  setTimeout(()=>{if(POV.ar&&!got){arOff();toast('No compass found on this device')}},2000)}
-function arOff(){if(arH){removeEventListener('deviceorientationabsolute',arH);removeEventListener('deviceorientation',arH);arH=null}POV.ar=false;const b=$('#dkAR');if(b)b.setAttribute('aria-pressed','false');const bar=$('#arBar');if(bar)bar.hidden=true}
+function arOff(){if(arH){removeEventListener('deviceorientationabsolute',arH);removeEventListener('deviceorientation',arH);arH=null}POV.ar=false;$('#pov').classList.remove('ar');const b=$('#dkAR');if(b)b.setAttribute('aria-pressed','false');const bar=$('#arBar');if(bar)bar.hidden=true}
 function arBarUp(){const c=arCal(),dc=POV.o?magDecl(POV.o.lat,POV.o.lon):0,el=$('#arAcc');if(!el)return;
  const acc=arAcc!=null&&arAcc>=0?(arAcc>15?`<b class="lk-bad">Compass ±${Math.round(arAcc)}°</b> wave phone in a figure-8`:`Compass ±${Math.round(arAcc)}°`):'Compass';
- el.innerHTML=`${acc}<br><small>offset ${c.h>=0?'+':''}${c.h.toFixed(1)}° · tilt ${c.p>=0?'+':''}${c.p.toFixed(1)}°${dc?` · decl ${dc.toFixed(0)}°`:''}</small>`}
+ el.innerHTML=`${acc} <small>· drag view to fine-tune</small><br><small>offset ${c.h>=0?'+':''}${c.h.toFixed(1)}° · tilt ${c.p>=0?'+':''}${c.p.toFixed(1)}°${dc?` · decl ${dc.toFixed(0)}°`:''}</small>`}
 function arAlignSheet(){if(!POV.ar)return;
  const items=[];const s=sunPos(POV.o.lat,POV.o.lon);if(s.el>-1)items.push({name:'The sun',sub:`${Math.round(s.az)}° · ${s.el.toFixed(1)}° up`,brg:s.az,pitch:s.el,sun:1});
  for(const b of POV.beacons||[])items.push({name:b.ref.tmp?'Handheld':b.ref.name,sub:'Node · '+fD(b.d),brg:b.brg,pitch:b.pitch*180/Math.PI});
