@@ -220,6 +220,8 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
 .pov-read small{display:block;font-size:11px;color:#cfcfcf}
 .pov-read .lmn{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#fff;text-transform:uppercase}
 .pov-read.miss b{color:var(--mute)}
+.pov-read.sat b{color:#fff}.pov-read.sat .lmn{color:var(--ember)}.pov-read.sat{white-space:normal;width:min(250px,calc(100vw - 150px));min-width:0}.pov-read.sat b{font-size:22px}.pov-read .use{color:#fff}
+.pov-tap:not([hidden])~.pov-read,.pov:has(#povTap:not([hidden])) #povRead{visibility:hidden}
 .pov-lase{position:absolute;right:10px;top:calc(50% + 86px);z-index:2;width:56px;height:56px;border-radius:50%;border:1.5px solid #fff;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;cursor:pointer;color:#fff;padding:0}
 .pov-lase svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.5}
 .pov-lase span{position:absolute;bottom:-17px;font:600 10.5px "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#fff;text-shadow:0 1px 2px #000}
@@ -1493,13 +1495,47 @@ function drawSky(g,W,H){if(!SKY.on||!SKY.pos.length||!POV.cam)return;const v=new
   g.fillStyle=iss?'#f0612a':o.lit?'#fff':'rgba(200,200,210,.55)';g.beginPath();g.arc(x,y,r,0,7);g.fill();
   if(tr){g.strokeStyle='#f0612a';g.lineWidth=1.5;g.beginPath();g.arc(x,y,r+8,0,7);g.stroke()}
   if((big&&!star)||iss||tr){const nm=(iss?'ISS':o.s.name.replace(/\s*\(.*\)$/,'')).slice(0,18).toUpperCase();g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=4;g.fillStyle=o.lit?'#fff':'#9a9aa2';g.fillText(nm,x+r+5,y-1);
-   g.font='500 10px "JetBrains Mono",monospace';g.fillStyle='#bbb';g.fillText(Math.round(o.alt)+' km'+(o.eye?' · visible':''),x+r+5,y+11);g.font='600 12px "Barlow Condensed",sans-serif';g.shadowBlur=0}
+   g.font='500 10px "JetBrains Mono",monospace';g.fillStyle='#bbb';g.fillText(fKm(o.alt)+' up'+(o.eye?' · visible':''),x+r+5,y+11);g.font='600 12px "Barlow Condensed",sans-serif';g.shadowBlur=0}
   POV.skyRects.push({x,y,o})}
  g.restore()}
 function skyAt(x,y){let best=null,bd=26;for(const r of POV.skyRects||[]){const d=Math.hypot(r.x-x,r.y-y);if(d<bd){bd=d;best=r.o}}return best}
-function skyCard(o){const box=$('#povTap');const nm=o.s.id==='25544'?'International Space Station':o.s.name;
- box.innerHTML=`<span><b>${esc(nm)}</b><br><small style="color:var(--mute)">${Math.round(o.az)}° ${CMP(o.az)} · ${o.el.toFixed(1)}° up · ${fD(o.rng*1000)} away</small><br><small style="color:var(--mute)">${Math.round(o.alt)} km high · ${(o.spd*3600).toLocaleString(undefined,{maximumFractionDigits:0})} km/h · ${o.eye?'<b style="color:#fff">visible to the eye now</b>':o.lit?'sunlit (sky too bright to see it)':'in Earth’s shadow'}</small></span>
+/* what a satellite is and what it's for */
+function satInfo(sat){const n=sat.name.toUpperCase(),g=sat.g,K=(k,u,t)=>({k,u,t:t||''});
+ if(sat.id==='25544')return K('Crewed space station','Orbiting lab with astronauts aboard. Carries a ham radio station.','Ham voice downlink 145.800 MHz · APRS packet 145.825 MHz. Listen on any 2 m scanner as it passes.');
+ if(/CSS|TIANHE|TIANGONG|WENTIAN|MENGTIAN/.test(n))return K('Crewed space station','China’s Tiangong station, usually with three astronauts aboard.');
+ if(/HST|HUBBLE/.test(n))return K('Space telescope','Hubble: photographs distant galaxies, nebulae and planets.');
+ if(/NORBY|FOSSASAT|FEES|SATLLA|TINYGS/.test(n))return K('LoRa satellite','Tiny satellite that sends LoRa telemetry from orbit.','The TinyGS project lets an ESP32 LoRa board (same family as Meshtastic boards) receive it.');
+ if(/R\/B|ROCKET|BREEZE|CENTAUR/.test(n))return K('Spent rocket stage','Upper stage left in orbit after a launch. Big and shiny, so often easy to see.');
+ if(/\bDEB\b|DEBRIS/.test(n))return K('Space debris','Leftover fragment from a past launch or breakup.');
+ if(g==='starlink'||/STARLINK/.test(n))return K('Internet satellite','SpaceX Starlink: broadband internet from low orbit.','Right after launch they fly in a line, the “Starlink train”.');
+ if(/ONEWEB/.test(n))return K('Internet satellite','OneWeb broadband internet satellite.');
+ if(/IRIDIUM/.test(n))return K('Satellite phone','Iridium: satellite phones, pagers and SOS messengers that work anywhere.');
+ if(/GLOBALSTAR/.test(n))return K('Satellite phone','Globalstar: satellite phones and SPOT messengers.');
+ if(/ORBCOMM/.test(n))return K('Asset tracking','ORBCOMM: tracks ships, trucks and equipment.');
+ if(g==='gps-ops'||/GPS|NAVSTAR/.test(n))return K('GPS navigation','Gives your phone and Meshtastic node their position and the time.','Broadcasts on 1575.42 MHz (L1). A GPS fix needs 4 or more at once.');
+ if(/GOES/.test(n))return K('Weather satellite','Watches the whole hemisphere from a fixed spot 22,000 mi up. Source of most weather-map imagery.');
+ if(/METEOR/.test(n))return K('Weather satellite','Russian weather imager.','Sends cloud images on 137 MHz (LRPT) that hobbyists decode with an SDR.');
+ if(/NOAA/.test(n))return K('Weather satellite','Polar-orbiting weather satellite: cloud images and temperature data.','Older NOAA satellites sent images on 137 MHz (APT) that hobbyists decoded with an SDR.');
+ if(/LANDSAT|SENTINEL|TERRA|AQUA|SUOMI|NPP|JPSS|WORLDVIEW|FLOCK|SKYSAT/.test(n))return K('Earth imaging','Photographs and maps the ground: crops, forests, cities, disasters.');
+ if(/COSMOS|KOSMOS|^USA \d|NROL|YAOGAN/.test(n))return K('Government / military','Government or military satellite; the mission is usually not public.');
+ if(g==='weather')return K('Weather satellite','Weather and climate observation.');
+ if(g==='amateur')return K('Ham radio satellite','Built by students and radio amateurs. Many act as repeaters or beacons.','Licensed hams can talk through some with a handheld. Anyone can listen.');
+ if(g==='stations')return K('Space station / vehicle','Crewed station, cargo ship or related vehicle.');
+ return K('Satellite','Bright enough to spot with the naked eye when sunlit after dusk.')}
+const PASS={};
+function satPass(o){const c=PASS[o.s.id];if(c&&Date.now()-c.t<15000)return c;const obs={longitude:rad(POV.o.lon),latitude:rad(POV.o.lat),height:((POV.e0||0)+(POV.h||0))/1000};
+ let mx=o.el,set=null;const t0=Date.now();for(let i=1;i<=90;i++){const d=new Date(t0+i*20000);let pv;try{pv=satellite.propagate(o.s.rec,d)}catch(e){break}if(!pv||!pv.position)break;
+  const el=satellite.ecfToLookAngles(obs,satellite.eciToEcf(pv.position,satellite.gstime(d))).elevation*180/Math.PI;if(el>mx)mx=el;if(el<0){set=i*20;break}}
+ return PASS[o.s.id]={t:Date.now(),max:mx,set}}
+const fKm=km=>imp()?Math.round(km/1.609344).toLocaleString()+' mi':Math.round(km).toLocaleString()+' km';
+const fSpd=kms=>imp()?Math.round(kms*2236.94).toLocaleString()+' mph':Math.round(kms*3600).toLocaleString()+' km/h';
+const fMin=s=>s==null?'up 30+ min':s<90?'sets in '+s+' s':'sets in '+Math.round(s/60)+' min';
+function satAim(){if(!SKY.on||!SKY.pos.length||!POV.cam)return null;const d=new THREE.Vector3(0,0,-1).applyQuaternion(POV.cam.quaternion),lim=Math.cos(rad(Math.max(1.5,POV.fov*.05)));
+ let best=null,bd=lim;for(const o of SKY.pos){if(o.el<0||skyHidden(o))continue;const a=rad(o.az),e=rad(o.el),dt=d.x*Math.sin(a)*Math.cos(e)+d.y*Math.sin(e)-d.z*Math.cos(a)*Math.cos(e);if(dt>bd){bd=dt;best=o}}return best}
+function skyCard(o){const box=$('#povTap');const nm=o.s.id==='25544'?'International Space Station':o.s.name,inf=satInfo(o.s),ps=satPass(o);
+ box.innerHTML=`<span><small style="color:var(--ember);letter-spacing:.12em;text-transform:uppercase;font-weight:600">${esc(inf.k)}</small><br><b>${esc(nm)}</b><br><small style="color:var(--mute)">${fKm(o.rng)} away · ${fKm(o.alt)} up · ${fSpd(o.spd)}</small><br><small style="color:var(--mute)">${Math.round(o.az)}° ${CMP(o.az)} · ${o.el.toFixed(0)}° up · peaks ${Math.round(ps.max)}° · ${fMin(ps.set)} · ${o.eye?'<b style="color:#fff">visible to the eye now</b>':o.lit?'sunlit (sky too bright)':'in Earth’s shadow'}</small><br><small>${esc(inf.u)}</small>${inf.t?`<br><small style="color:var(--mute)">${esc(inf.t)}</small>`:''}</span>
   <button class="btn sm p" id="skTrack">${SKY.track===o.s.id?'Stop following':'Follow it'}</button><button class="btn sm" id="skX">Close</button>`;box.hidden=false;
+
  on2('#skTrack',()=>{SKY.track=SKY.track===o.s.id?null:o.s.id;box.hidden=true;if(SKY.track&&POV.ar)toast('In AR, just point your phone at it');skyUpdate()});on2('#skX',()=>{box.hidden=true})}
 function openSky(){setDock(null);
  openPS('Satellites',()=>{const up=SKY.pos.filter(o=>o.el>0&&!skyHidden(o)).sort((a,b)=>(b.s.id==='25544')-(a.s.id==='25544')||(b.eye-a.eye)||(b.el-a.el)),age=SKY.when?Math.round((Date.now()-SKY.when)/6e4):null;
@@ -1638,13 +1674,16 @@ function rangeAt(){if(!POV.cam||!POV.o)return null;
  if(hit==null)return dir.y>0?{sky:1}:{far:1};
  const x=dir.x*hit,zz=dir.z*hit,lat=o.lat-zz/111320,lon=o.lon+x/(111320*cl),d=Math.hypot(x,zz),gr=elev(lat,lon,z)+bldAt(lat,lon);
  return {d,slant:hit,lat,lon,gr,brg:(Math.atan2(dir.x,-dir.z)*180/Math.PI+360)%360,vis:POV.v?sampleRay(POV.v,lat,lon):null}}
-function povRange(){const el=$('#povRead'),y=((POV.yaw*180/Math.PI)%360+360)%360,p=POV.pitch*180/Math.PI,zm=(60/POV.fov).toFixed(1)+'×',r=rangeAt();POV.rng=r;
+function povRange(){const el=$('#povRead'),y=((POV.yaw*180/Math.PI)%360+360)%360,p=POV.pitch*180/Math.PI,zm=(60/POV.fov).toFixed(1)+'×',so=satAim();POV.sat=so;
+ if(so){const inf=satInfo(so.s),ps=satPass(so);el.classList.remove('miss');el.classList.add('sat');
+  el.innerHTML=`<small class="lmn">${esc(so.s.id==='25544'?'ISS':so.s.name.replace(/\s*\(.*\)$/,''))} · ${esc(inf.k)}</small><b>${fKm(so.rng)}</b><small>${fKm(so.alt)} up · ${fSpd(so.spd)} · ${so.el.toFixed(0)}° ${CMP(so.az)}</small><small class="use">${esc(inf.u.split('. ')[0].replace(/\.$/,''))}</small><small>${fMin(ps.set)}${so.eye?' · visible now':''} · lase for more</small>`;POV.rng=null;return}
+ el.classList.remove('sat');const r=rangeAt();POV.rng=r;
  const lm=povLmAt(innerWidth/2,innerHeight/2),lmn=lm?`<small class="lmn">${esc(lm.sp.userData.name)}</small>`:'';
  if(!r||r.sky||r.far){el.classList.add('miss');el.innerHTML=`${lmn}<b>${r&&r.far?'> '+fR(POV.R):'— — —'}</b><small>${String(Math.round(y)%360).padStart(3,'0')}° ${CMP(y)} · ${p>=0?'+':''}${p.toFixed(1)}° · ${zm}</small>`;return}
  el.classList.remove('miss');const vis=['hidden from antenna','grazing view','in view','clear view'][r.vis??0];
  el.innerHTML=`${lmn}<b>${fR(r.d)}</b><small>${String(Math.round(r.brg)).padStart(3,'0')}° ${CMP(r.brg)} · ${fH(r.gr)} · ${p>=0?'+':''}${p.toFixed(1)}°${POV.fov<50?' · '+zm:''}</small><small>${r.vis==null?'':vis}</small>`}
 function drawMarks(){const ms=POV.marks||[];extraLabels('mkG',ms.map((m,i)=>({k:'mark',name:'M'+(i+1),sub:fR(m.d)+' · '+fH(m.gr),lat:m.lat,lon:m.lon,h:1})))}
-on2('#povLase',()=>{const r=POV.rng||rangeAt();if(!r||r.sky||r.far){toast(r&&r.far?'Nothing within '+fD(POV.R)+'. Aim at the ground.':'Aim at the ground to range it.');return}
+on2('#povLase',()=>{if(POV.sat){if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}skyCard(POV.sat);return}const r=POV.rng||rangeAt();if(!r||r.sky||r.far){toast(r&&r.far?'Nothing within '+fD(POV.R)+'. Aim at the ground.':'Aim at the ground to range it.');return}
  const c=document.querySelector('.pov-cross');c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),250);
  if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
  POV.marks.push({lat:r.lat,lon:r.lon,gr:r.gr,d:r.d});drawMarks();const n=POV.marks.length,m=POV.marks[n-1];
