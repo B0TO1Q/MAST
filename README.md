@@ -57,9 +57,14 @@ Turn on GitHub Pages (Settings → Pages → Deploy from branch → `main` / roo
 - OpenStreetMap landmarks and building footprints through the public Overpass API
 
 - CelesTrak orbital elements and satellite.js (SGP4) for satellites
+- Live aircraft (ADS-B) from adsb.lol (ODbL 1.0), with airplanes.live as a fallback
+- Leaflet and three.js, loaded from cdnjs
 
 None of these services need an API key.
-- Leaflet and three.js, loaded from cdnjs
+
+## Credits
+
+The Heat and Iron views adapt the FLIR ironbow colour ramp from [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) by Bilawal Sidhu (MIT License). They are a simulated look built from imagery and terrain shading, not real infrared.
 
 ## Notes
 

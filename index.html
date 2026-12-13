@@ -236,6 +236,7 @@ input[type=range]{width:100%;accent-color:#fff;min-height:32px}
 .chip small{color:var(--mute);font:500 11.5px "JetBrains Mono",monospace}
 .pov-lm{font-size:11.5px;color:#ddd;text-shadow:0 1px 2px #000,0 0 6px #000}
 .pov-lm:empty{display:none}
+.pov.hot{background:#020203}.pov.hot::after{background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 2px)}
 .pov.nv #povGL{filter:grayscale(1) brightness(1.15) contrast(1.3) sepia(1) hue-rotate(58deg) saturate(3)}
 .pov.nv::after{background:radial-gradient(circle at center,transparent 52%,rgba(0,0,0,.92) 72%),repeating-linear-gradient(0deg,rgba(80,255,120,.06) 0 1px,transparent 1px 3px)}
 .pov-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -460,7 +461,7 @@ body.picking .ps{bottom:calc(8px + var(--sab))!important}
   <button class="pov-t" id="povInfo" aria-label="About this spot"><b class="h" id="povName">POV</b><small id="povSub"></small></button>
   <button class="ic" id="dkView" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="dkViewL">Photo</span></button>
   <button class="ic" id="dkAR" aria-pressed="false" aria-label="AR mode"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M3 8v8M21 8v8"/></svg><span>AR</span></button>
-  <button class="ic" id="bSky" aria-pressed="false" aria-label="Satellites"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="6" height="6" rx="1" transform="rotate(45 12 12)"/><path d="M4 4l4.5 4.5M15.5 15.5 20 20M3 9l6-6M15 21l6-6"/></svg><span>Sats</span></button>
+  <button class="ic" id="bSky" aria-pressed="false" aria-label="Sky: satellites and aircraft"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="6" height="6" rx="1" transform="rotate(45 12 12)"/><path d="M4 4l4.5 4.5M15.5 15.5 20 20M3 9l6-6M15 21l6-6"/></svg><span>Sky</span></button>
   <button class="ic" id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Set</span></button>
  </div>
  <canvas class="pov-hdg" id="povHdg"></canvas>
@@ -935,7 +936,7 @@ async function openPOV(o,h,look,quiet){
  cv.getContext('2d').putImageData(new ImageData(r.rel,T,T),0,0);sh.getContext('2d').putImageData(new ImageData(r.shd,T,T),0,0);POV.shd=sh;
  POV.base=cv;POV.texCv=document.createElement('canvas');POV.texCv.width=POV.texCv.height=T;POV.tex=null;
  povProg(.68,'Tracing line of sight…');await povTint();if(!POV.on)return;
- POV.relief=cv;POV.mode='photo';$('#pov').classList.remove('nv');$('#dkViewL').textContent='Photo';
+ POV.relief=cv;POV.mode='photo';POV.thm=null;$('#pov').classList.remove('nv','hot');$('#dkViewL').textContent='Photo';
  povProg(.84,'Draping imagery…');const im=await pImg;if(!POV.on)return;
  if(im){const ig=im.getContext('2d'),gd=ig.getImageData(0,0,T,T),q=gd.data;for(let i=0;i<q.length;i+=4){const l=Math.max(0,Math.min(255,((q[i]*.3+q[i+1]*.59+q[i+2]*.11-128)*1.2+128)*.78));q[i]=q[i+1]=q[i+2]=l}
   ig.putImageData(gd,0,0);ig.globalCompositeOperation='multiply';ig.globalAlpha=.5;ig.drawImage(sh,0,0);ig.globalCompositeOperation='source-over';ig.globalAlpha=1;POV.base=im;povCompose()}
@@ -1227,7 +1228,7 @@ function povHud(){
  povRange();buildTick()}
 let lastTap={t:0,x:0,y:0};
 function povPick(x,y){
- {const so=SKY.on&&skyAt(x,y);if(so){skyCard(so);return}}
+ {const ap=AIR.on&&airTap(x,y);if(ap){airCard(ap);return}const so=SKY.on&&skyAt(x,y);if(so){skyCard(so);return}}
  {const now=performance.now();if(now-lastTap.t<330&&Math.hypot(x-lastTap.x,y-lastTap.y)<34){lastTap.t=0;const g2=groundAt2D(x,y);if(g2){$('#povTap').hidden=true;glide(g2.lat,g2.lon)}return}lastTap={t:now,x,y}}
  if(BUILD.on){const L1=povLmAt(x,y),g2=L1?{lat:L1.sp.userData.lat,lon:L1.sp.userData.lon}:groundAt2D(x,y);if(g2){BUILD.fix=g2;BUILD.last=null;bHereLabel();POV.dirty=true}return}
  {const L1=povLmAt(x,y);if(L1){const u=L1.sp.userData,box=$('#povTap'),G={peak:'Peak',town:'Town',tower:'Tower',lake:'Water',spot:'Better spot',site:'Network site',mark:'Range mark'}[u.k];
@@ -1256,11 +1257,21 @@ function povPick(x,y){
   if(e.key==='Escape')closePS();else if(k){POV.yaw+=k[0]*POV.fov/60;POV.pitch=Math.max(-1.4,Math.min(1.4,POV.pitch+k[1]*POV.fov/60));POV.dirty=true;e.preventDefault()}});
  addEventListener('resize',()=>{if(POV.on&&povR){povR.setSize(innerWidth,innerHeight,false);POV.dirty=true}});
  // view modes: Photo (Esri, sharp but older) → Fresh (newest clear Sentinel-2 pass) → Relief (LiDAR shading) → Night vision
- const VL={photo:'Photo',fresh:'Fresh',relief:'Relief',nv:'Night'};
+ // Thermal looks (ramp adapted from God's Eye View's FLIR shader, MIT © Bilawal Sidhu). A simulated look, not real infrared:
+ // dark surfaces (pavement, roofs, rock) and sun-facing slopes read warm, vegetation and shade read cool, the sky is cold.
+ const IRON=[[0,0,0],[.13,0,.3],[.49,0,.45],[.86,.1,.18],[1,.55,0],[1,.91,.32],[1,1,1]];
+ const thermCv=pal=>{POV.thm=POV.thm||{};if(POV.thm[pal])return POV.thm[pal];const T=1024,src=POV.photo||POV.relief,q=src.getContext('2d').getImageData(0,0,T,T).data,sh=POV.shd?POV.shd.getContext('2d').getImageData(0,0,T,T).data:null;
+  if(!POV.thm.h){const h=new Float32Array(T*T),hist=new Uint32Array(256);for(let i=0,p=0;p<h.length;p++,i+=4){const l=(q[i]*.3+q[i+1]*.59+q[i+2]*.11)/255,sd=sh?sh[i]/255:.5;h[p]=.55*(1-l)+.45*sd;hist[Math.min(255,h[p]*255|0)]++}
+   let lo=0,hi=255,a=0;for(let v=0;v<256;v++){a+=hist[v];if(a<h.length*.02)lo=v;if(a<h.length*.99)hi=v}hi=Math.max(hi,lo+20);for(let p=0;p<h.length;p++)h[p]=Math.max(0,Math.min(1,(h[p]*255-lo)/(hi-lo)));POV.thm.h=h}
+  const h=POV.thm.h,cv=document.createElement('canvas');cv.width=cv.height=T;const g=cv.getContext('2d'),im=g.createImageData(T,T),d=im.data;
+  for(let p=0,i=0;p<h.length;p++,i+=4){let t=h[p];if(pal==='ir'){const s=Math.min(5.999,t*6),k=s|0,f=s-k,A=IRON[k],B=IRON[k+1];d[i]=(A[0]+(B[0]-A[0])*f)*255;d[i+1]=(A[1]+(B[1]-A[1])*f)*255;d[i+2]=(A[2]+(B[2]-A[2])*f)*255}else{const v=Math.pow(t,1.3)*235+12;d[i]=d[i+1]=d[i+2]=v}d[i+3]=255}
+  g.putImageData(im,0,0);return POV.thm[pal]=cv};
+ const VL={photo:'Photo',fresh:'Fresh',relief:'Relief',nv:'Night',th:'Heat',ir:'Iron'};
  const setView=nx=>{POV.mode=nx;if(!POV.photo)POV.photo=POV.base;
-  POV.base=nx==='relief'?POV.relief:nx==='fresh'&&POV.fresh?POV.fresh.cv:POV.photo;povCompose();$('#pov').classList.toggle('nv',nx==='nv');
+  const hot=nx==='th'||nx==='ir';POV.base=hot?thermCv(nx):nx==='relief'?POV.relief:nx==='fresh'&&POV.fresh?POV.fresh.cv:POV.photo;povCompose();$('#pov').classList.toggle('nv',nx==='nv');$('#pov').classList.toggle('hot',hot);
+  if(POV.sky)POV.sky.visible=!hot;if(POV.fogG)POV.fogG.visible=POV.fogOn&&!hot;if(hot)toast(nx==='th'?'Thermal look (simulated): white = warm. Pavement, roofs and sunny slopes read hot.':'Ironbow look (simulated): purple is cool, yellow/white is warm.',3500);
   $('#dkViewL').textContent=VL[nx];povSub();POV.dirty=true};
- $('#dkView').onclick=async()=>{if(!POV.texCv||POV.freshLoading)return;const order=['photo','fresh','relief','nv'];let nx=order[(order.indexOf(POV.mode||'photo')+1)%4];
+ $('#dkView').onclick=async()=>{if(!POV.texCv||POV.freshLoading)return;const order=['photo','fresh','relief','nv','th','ir'];let nx=order[(order.indexOf(POV.mode||'photo')+1)%order.length];
   if(nx==='fresh'&&POV.fresh===false)nx='relief';
   if(nx==='fresh'&&!POV.fresh){const o=POV.o;POV.freshLoading=true;$('#dkViewL').textContent='Fresh…';toast('Finding the newest clear satellite pass…',8000);
    let r;try{r=await freshImagery(POV,1024)}catch(err){r={err:'Fresh satellite is unavailable right now'}}
@@ -1435,7 +1446,7 @@ function netTo3D(){if(!POV.scene)return;
  extraLabels('netG',NET.sites.map((x,i)=>here(x)?null:{k:'site',name:i?'S'+i:'★ '+x.name,sub:i?'+'+fA(x.gain):'start',lat:x.lat,lon:x.lon,h:x.h}).filter(Boolean));
  POV.netSeg=NET.links.map(l=>{const a=NET.sites[l.a],b=NET.sites[l.b];return {a:here(a)?new THREE.Vector3(0,POV.h-1.5,0):netPos(a,a.h),b:here(b)?new THREE.Vector3(0,POV.h-1.5,0):netPos(b,b.h),c:l.c}});POV.dirty=true}
 function drawNetOverlay(){const cv=Q('#povNet'),W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
- const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);drawSky(g,W,H);const SEGS=(POV.netSeg||[]).concat(POV.buildSeg||[]);if(!SEGS.length||!POV.cam)return;
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);drawSky(g,W,H);drawAir(g,W,H);const SEGS=(POV.netSeg||[]).concat(POV.buildSeg||[]);if(!SEGS.length||!POV.cam)return;
  const v=new THREE.Vector3();g.lineCap='round';g.lineJoin='round';
  for(const pass of [0,1])for(const sg of SEGS){const pts=[];for(let i=0;i<=32;i++){v.copy(sg.a).lerp(sg.b,i/32).project(POV.cam);pts.push(v.z<1?[(v.x+1)/2*W,(1-v.y)/2*H]:null)}
   g.beginPath();let pen=false;for(const p of pts){if(!p){pen=false;continue}if(pen)g.lineTo(p[0],p[1]);else{g.moveTo(p[0],p[1]);pen=true}}
@@ -1465,7 +1476,7 @@ async function skyFetch(g){const key='mast.tle.'+g;try{const c=JSON.parse(localS
  if(!txt){try{txt=await get('https://celestrak.org/NORAD/elements/gp.php?GROUP='+g+'&FORMAT=TLE',20000);src='celestrak'}catch(e){throw new Error((e.name==='TypeError'?'blocked by the browser':e.message)+'; no local copy ('+why+')')}}
  const c={t:Date.now(),txt,src};try{localStorage.setItem(key,JSON.stringify(c))}catch(e){}return c}
 async function skyLoad(){SKY.err='';let when=Infinity;const seen=new Set(),sats=[];
- toast('Loading satellites…',8000);try{await loadSatLib()}catch(e){SKY.err='Couldn’t load the orbit library (check your connection or content blocker)';toast(SKY.err,7000);if(psView&&Q('#psT').textContent==='Satellites')psView();return}
+ toast('Loading satellites…',8000);try{await loadSatLib()}catch(e){SKY.err='Couldn’t load the orbit library (check your connection or content blocker)';toast(SKY.err,7000);if(psView&&Q('#psT').textContent==='Sky')psView();return}
  for(const g of SKY.groups){try{const c=await skyFetch(g);when=Math.min(when,c.t);const L=c.txt.split(/\r?\n/);
   for(let i=0;i+2<L.length;i++){if(L[i+1].startsWith('1 ')&&L[i+2].startsWith('2 ')){const id=L[i+1].slice(2,7).trim();if(!seen.has(id)){seen.add(id);try{sats.push({id,name:L[i].trim(),g,rec:satellite.twoline2satrec(L[i+1],L[i+2])})}catch(e){}}i+=2}}}
   catch(e){SKY.err='Couldn’t load '+g+' orbits: '+(e.message||'network')}}
@@ -1482,9 +1493,9 @@ function skyUpdate(){if(!SKY.on||!POV.o||!window.satellite)return;const now=new 
   out.push({s,az:(la.azimuth*180/Math.PI+360)%360,el,rng:la.rangeSat,alt,spd:Math.hypot(v.x,v.y,v.z),lit,eye:lit&&sunEl<-6})}
  SKY.pos=out;SKY.t=performance.now();
  if(SKY.track){const t=out.find(o=>o.s.id===SKY.track);if(t&&!POV.ar){POV.yaw=rad(t.az);POV.pitch=rad(Math.min(80,t.el))}else if(!t){SKY.track=null;toast('It just set below the horizon')}}
- POV.dirty=true;if(psView&&Q('#psT').textContent==='Satellites')psView()}
+ POV.dirty=true;if(psView&&Q('#psT').textContent==='Sky')psView()}
 function skyStart(){SKY.on=true;Q('#bSky').setAttribute('aria-pressed','true');clearInterval(SKY.timer);skyLoad();SKY.timer=setInterval(()=>{if(POV.on)skyUpdate()},1000)}
-function skyStop(){SKY.on=false;SKY.pos=[];SKY.track=null;clearInterval(SKY.timer);Q('#bSky').setAttribute('aria-pressed','false');POV.dirty=true}
+function skyStop(){if(AIR.on){airStop();S.air=true;save()}SKY.on=false;SKY.pos=[];SKY.track=null;clearInterval(SKY.timer);Q('#bSky').setAttribute('aria-pressed','false');POV.dirty=true}
 function skyHidden(o){const hz=POV.v&&POV.v.hz;if(!hz)return false;const i=Math.round(o.az/360*hz.length)%hz.length;return o.el<hz[i]}
 function drawSky(g,W,H){if(!SKY.on||!SKY.pos.length||!POV.cam)return;const v=new THREE.Vector3(),c=POV.cam.position,f=Math.min(1,H/700);POV.skyRects=[];
  g.save();g.font='600 12px "Barlow Condensed",sans-serif';g.textAlign='left';g.textBaseline='middle';
@@ -1499,6 +1510,41 @@ function drawSky(g,W,H){if(!SKY.on||!SKY.pos.length||!POV.cam)return;const v=new
    g.font='500 10px "JetBrains Mono",monospace';g.fillStyle='#bbb';g.fillText(fKm(o.alt)+' up'+(o.eye?' · visible':''),x+r+5,y+11);g.font='600 12px "Barlow Condensed",sans-serif';g.shadowBlur=0}
   POV.skyRects.push({x,y,o})}
  g.restore()}
+/* ================= live aircraft (ADS-B, keyless: adsb.lol, fallback airplanes.live) ================= */
+const AIR={on:false,list:[],t:0,timer:0,tick:0,err:'',src:'',busy:false};
+const AIRCAT={A1:'Light aircraft',A2:'Small aircraft',A3:'Airliner',A4:'Large jet (757 class)',A5:'Heavy jet',A6:'High-performance jet',A7:'Helicopter',B1:'Glider',B2:'Balloon',B3:'Skydiver',B4:'Ultralight',B6:'Drone',B7:'Spacecraft'};
+async function airFetch(){if(!POV.o||AIR.busy)return;AIR.busy=true;const la=POV.o.lat.toFixed(4),lo=POV.o.lon.toFixed(4);
+ const urls=[['adsb.lol',`https://api.adsb.lol/v2/lat/${la}/lon/${lo}/dist/60`],['airplanes.live',`https://api.airplanes.live/v2/point/${la}/${lo}/60`]];
+ let ok=false;for(const [nm,u] of urls){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000),r=await fetch(u,{signal:ac.signal});clearTimeout(to);if(!r.ok)throw 0;const j=await r.json(),L=j.ac||j.aircraft;if(!Array.isArray(L))throw 0;
+   AIR.list=L.filter(a=>a.lat!=null&&a.lon!=null&&a.alt_baro!=='ground'&&(a.alt_geom!=null||typeof a.alt_baro==='number'));AIR.t=Date.now();AIR.src=nm;AIR.err='';ok=true;break}catch(e){}}
+ if(!ok&&!AIR.list.length)AIR.err='Couldn’t reach the live flight feeds (adsb.lol, airplanes.live). Check your connection or content blocker.';
+ AIR.busy=false;POV.dirty=true}
+function airStart(){AIR.on=true;S.air=true;save();clearInterval(AIR.timer);clearInterval(AIR.tick);airFetch().then(()=>{if(AIR.on&&POV.on)toast(AIR.err||`${AIR.list.length} aircraft within 60 nm`,3500)});
+ AIR.timer=setInterval(()=>{if(AIR.on&&POV.on)airFetch()},10000);AIR.tick=setInterval(()=>{if(AIR.on&&POV.on&&AIR.list.length)POV.dirty=true},250)}
+function airStop(){AIR.on=false;S.air=false;save();AIR.list=[];clearInterval(AIR.timer);clearInterval(AIR.tick);POV.dirty=true}
+function airAt(a,sec){const age=(Date.now()-AIR.t)/1000+(a.seen_pos||0)+sec,d=(a.gs||0)*.514444*Math.min(age,60),tr=rad(a.track||0),lat=a.lat+d*Math.cos(tr)/111320,lon=a.lon+d*Math.sin(tr)/(111320*Math.cos(rad(a.lat)));
+ const alt=(a.alt_geom??a.alt_baro)*.3048,h0=(POV.e0||0)+(POV.h||0),D=dist(POV.o,{lat,lon}),dz=alt-h0-D*D/(2*RE);
+ return {az:(Math.atan2(Math.sin(rad(lon-POV.o.lon))*Math.cos(rad(lat)),Math.cos(rad(POV.o.lat))*Math.sin(rad(lat))-Math.sin(rad(POV.o.lat))*Math.cos(rad(lat))*Math.cos(rad(lon-POV.o.lon)))*180/Math.PI+360)%360,el:Math.atan2(dz,D)*180/Math.PI,rng:Math.hypot(D,dz)/1000,gd:D}}
+function airPos(){if(!AIR.on||!POV.o)return[];return AIR.list.map(a=>{const p=airAt(a,0);p.a=p.s=a;p.air=1;p.nx=airAt(a,20);return p}).filter(p=>p.el>-1&&!skyHidden(p))}
+const airName=a=>(a.flight||'').trim()||a.r||a.hex.toUpperCase();
+function airKind(a){return a.desc?a.desc.replace(/\b(\w)(\w*)/g,(m,x,y)=>x+y.toLowerCase()):AIRCAT[a.category]||'Aircraft'}
+const fAlt=a=>{const f=a.alt_geom??a.alt_baro;return imp()?Math.round(f/100)*100>=18000?'FL'+Math.round(f/100):Math.round(f).toLocaleString()+' ft':Math.round(f*.3048).toLocaleString()+' m'};
+const fAD=km=>imp()?(km/1.609344).toFixed(km<16?1:0)+' mi':km.toFixed(km<10?1:0)+' km';
+function drawAir(g,W,H){POV.airRects=[];if(!AIR.on||!POV.cam)return;const v=new THREE.Vector3(),c=POV.cam.position,P=(az,el)=>{const a=rad(az),e=rad(el);v.set(c.x+Math.sin(a)*Math.cos(e)*1000,c.y+Math.sin(e)*1000,c.z-Math.cos(a)*Math.cos(e)*1000).project(POV.cam);return v.z>1?null:[(v.x+1)/2*W,(1-v.y)/2*H]};
+ g.save();g.textAlign='left';g.textBaseline='middle';
+ for(const p of airPos()){const s=P(p.az,p.el);if(!s||s[0]<-20||s[0]>W+20||s[1]<-20||s[1]>H+20)continue;const n=P(p.nx.az,p.nx.el),ang=n?Math.atan2(n[1]-s[1],n[0]-s[0]):0,[x,y]=s,em=['7500','7600','7700'].includes(p.a.squawk);
+  g.save();g.translate(x,y);g.rotate(ang);g.fillStyle=em?'#ff4d5e':'#fff';g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=4;g.beginPath();
+  g.moveTo(9,0);g.lineTo(2,-1.5);g.lineTo(-1,-8);g.lineTo(-3,-8);g.lineTo(-1,-1.5);g.lineTo(-6,-1.5);g.lineTo(-8,-4);g.lineTo(-9,-4);g.lineTo(-8,0);g.lineTo(-9,4);g.lineTo(-8,4);g.lineTo(-6,1.5);g.lineTo(-1,1.5);g.lineTo(-3,8);g.lineTo(-1,8);g.lineTo(2,1.5);g.closePath();g.fill();g.restore();
+  g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=4;g.font='600 12px "Barlow Condensed",sans-serif';g.fillStyle='#fff';g.fillText(airName(p.a).toUpperCase(),x+13,y-1);
+  g.font='500 10px "JetBrains Mono",monospace';g.fillStyle='#bbb';g.fillText(fAlt(p.a)+' · '+fAD(p.rng),x+13,y+11);g.shadowBlur=0;POV.airRects.push({x,y,o:p})}
+ g.restore()}
+function airTap(x,y){let best=null,bd=28;for(const r of POV.airRects||[]){const d=Math.hypot(r.x-x,r.y-y);if(d<bd){bd=d;best=r.o}}return best}
+function airCard(p){const a=p.a,box=$('#povTap'),vr=a.baro_rate??a.geom_rate??0,em={7500:'HIJACK CODE 7500',7600:'RADIO FAILURE 7600',7700:'EMERGENCY 7700'}[a.squawk];
+ box.innerHTML=`<span><small style="color:var(--ember);letter-spacing:.12em;text-transform:uppercase;font-weight:600">${esc(airKind(a))}${a.dbFlags&1?' · military':''}</small><br><b>${esc(airName(a))}</b>${a.r&&a.r!==airName(a)?` <small style="color:var(--mute)">${esc(a.r)}</small>`:''}${a.ownOp?`<br><small>${esc(a.ownOp)}</small>`:''}${em?`<br><b class="lk-bad">${em}</b>`:''}
+ <br><small style="color:var(--mute)">${fAD(p.rng)} away · ${fAlt(a)} · ${fSpd((a.gs||0)*.514444/1000)} · heading ${Math.round(a.track||0)}° ${CMP(a.track||0)}</small>
+ <br><small style="color:var(--mute)">${Math.round(p.az)}° ${CMP(p.az)} · ${p.el.toFixed(1)}° up · ${Math.abs(vr)<300?'level':vr>0?'climbing '+Math.round(vr).toLocaleString()+' ft/min':'descending '+Math.round(-vr).toLocaleString()+' ft/min'}${a.t?' · type '+esc(a.t):''}${a.squawk?' · squawk '+esc(a.squawk):''}</small>
+ <br><small style="color:var(--mute)">Live ADS-B via ${esc(AIR.src)} · <a href="https://globe.adsb.lol/?icao=${encodeURIComponent(a.hex)}" target="_blank" rel="noopener" style="color:#fff">open flight track</a></small></span>
+ <button class="btn sm" id="skX">Close</button>`;box.hidden=false;on2('#skX',()=>{box.hidden=true})}
 function skyAt(x,y){let best=null,bd=26;for(const r of POV.skyRects||[]){const d=Math.hypot(r.x-x,r.y-y);if(d<bd){bd=d;best=r.o}}return best}
 /* what a satellite is and what it's for */
 function satInfo(sat){const n=sat.name.toUpperCase(),g=sat.g,K=(k,u,t)=>({k,u,t:t||''});
@@ -1532,24 +1578,24 @@ function satPass(o){const c=PASS[o.s.id];if(c&&Date.now()-c.t<15000)return c;con
 const fKm=km=>imp()?Math.round(km/1.609344).toLocaleString()+' mi':Math.round(km).toLocaleString()+' km';
 const fSpd=kms=>imp()?Math.round(kms*2236.94).toLocaleString()+' mph':Math.round(kms*3600).toLocaleString()+' km/h';
 const fMin=s=>s==null?'up 30+ min':s<90?'sets in '+s+' s':'sets in '+Math.round(s/60)+' min';
-function satAim(){if(!SKY.on||!SKY.pos.length||!POV.cam)return null;const d=new THREE.Vector3(0,0,-1).applyQuaternion(POV.cam.quaternion),lim=Math.cos(rad(Math.max(1.5,POV.fov*.05)));
- let best=null,bd=lim;for(const o of SKY.pos){if(o.el<0||skyHidden(o))continue;const a=rad(o.az),e=rad(o.el),dt=d.x*Math.sin(a)*Math.cos(e)+d.y*Math.sin(e)-d.z*Math.cos(a)*Math.cos(e);if(dt>bd){bd=dt;best=o}}return best}
+function satAim(){if(!POV.cam||!(SKY.on&&SKY.pos.length||AIR.on))return null;const d=new THREE.Vector3(0,0,-1).applyQuaternion(POV.cam.quaternion),lim=Math.cos(rad(Math.max(1.5,POV.fov*.05)));
+ let best=null,bd=lim;for(const o of (SKY.on?SKY.pos:[]).concat(airPos())){if(o.el<0||skyHidden(o))continue;const a=rad(o.az),e=rad(o.el),dt=d.x*Math.sin(a)*Math.cos(e)+d.y*Math.sin(e)-d.z*Math.cos(a)*Math.cos(e);if(dt>bd){bd=dt;best=o}}return best}
 function skyCard(o){const box=$('#povTap');const nm=o.s.id==='25544'?'International Space Station':o.s.name,inf=satInfo(o.s),ps=satPass(o);
  box.innerHTML=`<span><small style="color:var(--ember);letter-spacing:.12em;text-transform:uppercase;font-weight:600">${esc(inf.k)}</small><br><b>${esc(nm)}</b><br><small style="color:var(--mute)">${fKm(o.rng)} away · ${fKm(o.alt)} up · ${fSpd(o.spd)}</small><br><small style="color:var(--mute)">${Math.round(o.az)}° ${CMP(o.az)} · ${o.el.toFixed(0)}° up · peaks ${Math.round(ps.max)}° · ${fMin(ps.set)} · ${o.eye?'<b style="color:#fff">visible to the eye now</b>':o.lit?'sunlit (sky too bright)':'in Earth’s shadow'}</small><br><small>${esc(inf.u)}</small>${inf.t?`<br><small style="color:var(--mute)">${esc(inf.t)}</small>`:''}</span>
   <button class="btn sm p" id="skTrack">${SKY.track===o.s.id?'Stop following':'Follow it'}</button><button class="btn sm" id="skX">Close</button>`;box.hidden=false;
 
  on2('#skTrack',()=>{SKY.track=SKY.track===o.s.id?null:o.s.id;box.hidden=true;if(SKY.track&&POV.ar)toast('In AR, just point your phone at it');skyUpdate()});on2('#skX',()=>{box.hidden=true})}
 function openSky(){setDock(null);
- openPS('Satellites',()=>{const up=SKY.pos.filter(o=>o.el>0&&!skyHidden(o)).sort((a,b)=>(b.s.id==='25544')-(a.s.id==='25544')||(b.eye-a.eye)||(b.el-a.el)),age=SKY.when?Math.round((Date.now()-SKY.when)/6e4):null;
+ openPS('Sky',()=>{const up=SKY.pos.filter(o=>o.el>0&&!skyHidden(o)).sort((a,b)=>(b.s.id==='25544')-(a.s.id==='25544')||(b.eye-a.eye)||(b.el-a.el)),age=SKY.when?Math.round((Date.now()-SKY.when)/6e4):null;
   return `<div class="row" style="margin-top:0"><button class="btn ${SKY.on?'':'p'}" id="skOn">${SKY.on?'Hide satellites':'Show satellites'}</button></div>
   ${SKY.err?`<p class="note"><b class="lk-bad">${esc(SKY.err)}</b></p>`:''}
-  <span class="lbl">Show</span><div class="chipset">${SKYG.map(g=>`<button class="btn sm${SKY.groups.includes(g.k)?' p':''}" data-g="${g.k}" title="${esc(g.d)}">${g.n}</button>`).join('')}</div>
+  <span class="lbl">Show</span><div class="chipset"><button class="btn sm${AIR.on?' p':''}" id="skAir" title="Live planes and helicopters (ADS-B)">Aircraft${AIR.on&&AIR.list.length?' · '+AIR.list.length:''}</button>${SKYG.map(g=>`<button class="btn sm${SKY.groups.includes(g.k)?' p':''}" data-g="${g.k}" title="${esc(g.d)}">${g.n}</button>`).join('')}</div>${AIR.on&&AIR.err?`<p class="note"><b class="lk-bad">${esc(AIR.err)}</b></p>`:''}
   ${SKY.on?`<span class="lbl">Up right now · ${up.length}</span>${up.slice(0,30).map((o,i)=>`<div class="site" data-sk="${o.s.id}" style="cursor:pointer"><span class="t"><b>${esc(o.s.id==='25544'?'ISS':o.s.name)}</b><small>${Math.round(o.az)}° ${CMP(o.az)} · ${o.el.toFixed(0)}° up · ${Math.round(o.alt)} km${o.eye?' · visible to the eye':''}</small></span><button class="btn sm" data-lk="${o.s.id}">Look</button></div>`).join('')||'<p class="note">Nothing in these groups is above your horizon right now.</p>'}
   <p class="note">${SKY.sats.length.toLocaleString()} tracked · orbits from CelesTrak${age!=null?`, ${age<90?age+' min':Math.round(age/60)+' h'} old`:''}. Bright dots are sunlit; “visible to the eye” means sunlit while your sky is dark. Satellites behind terrain are hidden.</p>`:'<p class="note">Live positions of real satellites, drawn in the sky. Turn on AR and point your phone up to find them overhead.</p>'}`},
-  ()=>{on2('#skOn',()=>{SKY.on?skyStop():skyStart();psView()});
+  ()=>{on2('#skOn',()=>{SKY.on?skyStop():skyStart();psView()});on2('#skAir',()=>{AIR.on?airStop():airStart();psView()});
    document.querySelectorAll('#psB [data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g,i=SKY.groups.indexOf(k);if(i>=0)SKY.groups.splice(i,1);else SKY.groups.push(k);S.skyG=SKY.groups.slice();save();if(SKY.on)skyLoad();psView()});
    document.querySelectorAll('#psB [data-lk]').forEach(b=>b.onclick=e=>{e.stopPropagation();const o=SKY.pos.find(p=>p.s.id===b.dataset.lk);if(o){POV.yaw=rad(o.az);POV.pitch=rad(Math.min(80,o.el));POV.dirty=true;closePS();setTimeout(()=>skyCard(o),300)}})})}
-on2('#bSky',()=>{if(!SKY.on)skyStart();openSky()});
+on2('#bSky',()=>{if(!SKY.on){skyStart();if(S.air!==false&&!AIR.on)airStart()}openSky()});
 
 /* ================= buildings: OpenStreetMap footprints with real or estimated heights ================= */
 const BLD_R=2500;const bldCache=new Map();
@@ -1677,6 +1723,8 @@ function rangeAt(){if(!POV.cam||!POV.o)return null;
  const x=dir.x*hit,zz=dir.z*hit,lat=o.lat-zz/111320,lon=o.lon+x/(111320*cl),d=Math.hypot(x,zz),gr=elev(lat,lon,z)+bldAt(lat,lon);
  return {d,slant:hit,lat,lon,gr,brg:(Math.atan2(dir.x,-dir.z)*180/Math.PI+360)%360,vis:POV.v?sampleRay(POV.v,lat,lon):null}}
 function povRange(){const el=$('#povRead'),y=((POV.yaw*180/Math.PI)%360+360)%360,p=POV.pitch*180/Math.PI,zm=(60/POV.fov).toFixed(1)+'×',so=satAim();POV.sat=so;
+ if(so&&so.air){const a=so.a;el.classList.remove('miss');el.classList.add('sat');
+  el.innerHTML=`<small class="lmn">${esc(airName(a))} · ${esc(airKind(a))}</small><b>${fAD(so.rng)}</b><small>${fAlt(a)} · ${fSpd((a.gs||0)*.514444/1000)} · ${so.el.toFixed(0)}° ${CMP(so.az)}</small><small>${a.r?esc(a.r)+' · ':''}lase for more</small>`;POV.rng=null;return}
  if(so){const inf=satInfo(so.s),ps=satPass(so);el.classList.remove('miss');el.classList.add('sat');
   el.innerHTML=`<small class="lmn">${esc(so.s.id==='25544'?'ISS':so.s.name.replace(/\s*\(.*\)$/,''))} · ${esc(inf.k)}</small><b>${fKm(so.rng)}</b><small>${fKm(so.alt)} up · ${fSpd(so.spd)} · ${so.el.toFixed(0)}° ${CMP(so.az)}</small><small class="use">${esc(inf.u.split('. ')[0].replace(/\.$/,''))}</small><small>${fMin(ps.set)}${so.eye?' · visible now':''} · lase for more</small>`;POV.rng=null;return}
  el.classList.remove('sat');const r=rangeAt();POV.rng=r;
@@ -1685,7 +1733,7 @@ function povRange(){const el=$('#povRead'),y=((POV.yaw*180/Math.PI)%360+360)%360
  el.classList.remove('miss');const vis=['hidden from antenna','grazing view','in view','clear view'][r.vis??0];
  el.innerHTML=`${lmn}<b>${fR(r.d)}</b><small>${String(Math.round(r.brg)).padStart(3,'0')}° ${CMP(r.brg)} · ${fH(r.gr)} · ${p>=0?'+':''}${p.toFixed(1)}°${POV.fov<50?' · '+zm:''}</small><small>${r.vis==null?'':vis}</small>`}
 function drawMarks(){const ms=POV.marks||[];extraLabels('mkG',ms.map((m,i)=>({k:'mark',name:'M'+(i+1),sub:fR(m.d)+' · '+fH(m.gr),lat:m.lat,lon:m.lon,h:1})))}
-on2('#povLase',()=>{if(POV.sat){if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}skyCard(POV.sat);return}const r=POV.rng||rangeAt();if(!r||r.sky||r.far){toast(r&&r.far?'Nothing within '+fD(POV.R)+'. Aim at the ground.':'Aim at the ground to range it.');return}
+on2('#povLase',()=>{if(POV.sat){if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}POV.sat.air?airCard(POV.sat):skyCard(POV.sat);return}const r=POV.rng||rangeAt();if(!r||r.sky||r.far){toast(r&&r.far?'Nothing within '+fD(POV.R)+'. Aim at the ground.':'Aim at the ground to range it.');return}
  const c=document.querySelector('.pov-cross');c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),250);
  if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
  POV.marks.push({lat:r.lat,lon:r.lon,gr:r.gr,d:r.d});drawMarks();const n=POV.marks.length,m=POV.marks[n-1];
@@ -1696,7 +1744,7 @@ on2('#povLase',()=>{if(POV.sat){if(navigator.vibrate)try{navigator.vibrate(18)}c
 /* boot */
 drawNodes();
 {const sp=$('#splash');const go=()=>{sp.classList.add('out');showStart();setTimeout(()=>sp.remove(),950);setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{loadThree().catch(()=>{});loadSky()}),2500)};sp.onclick=go;sp.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')go()};sp.tabIndex=0}
-window.__ridge={analyze,rays,mask,grid,sens,fspl,dist,S,POV,elev,wk:()=>WK,get NET(){return NET},standAt,buildNet};
+window.__ridge={AIR,airPos,analyze,rays,mask,grid,sens,fspl,dist,S,POV,elev,wk:()=>WK,get NET(){return NET},standAt,buildNet};
 }
 </script>
 </body>
